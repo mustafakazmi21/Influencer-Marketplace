@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorStudio — Influencer Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/public/js/api.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg-color: #0b0c10;
+      --bg-gradient: radial-gradient(ellipse at top left, #181a24 0%, #0b0c10 70%);
+      --glass-bg: rgba(24, 27, 38, 0.75);
+      --glass-bg-hover: rgba(34, 38, 54, 0.9);
+      --glass-card-bg: rgba(18, 20, 30, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-border-hover: rgba(255, 255, 255, 0.2);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --btn-primary-bg: #f8fafc;
+      --btn-primary-text: #0f172a;
+      --btn-primary-hover: #e2e8f0;
+      --input-bg: rgba(12, 14, 22, 0.85);
+      --shadow-sm: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+      --blur: blur(20px);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-color);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 1rem; left: 1rem; bottom: 1rem;
+      width: 240px;
+      background: var(--glass-card-bg);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+      padding: 1.25rem 1rem;
+      z-index: 50;
+    }
+
+    .sidebar-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding-bottom: 1.25rem; margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: #3b82f6;
+    }
+
+    .brand-title h2 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; }
+    .brand-title span { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .nav-links { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 0.9rem; border-radius: 12px;
+      color: var(--text-secondary); background: transparent;
+      border: none; cursor: pointer; text-align: left;
+      font-size: 0.9rem; font-weight: 600; width: 100%;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .nav-btn.active { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+    .sidebar-footer {
+      padding-top: 1.25rem; border-top: 1px solid var(--glass-border);
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+
+    .user-card {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem;
+      border-radius: 12px; background: rgba(255,255,255,0.03);
+    }
+    .user-avatar { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+    .user-info { display: flex; flex-direction: column; }
+    .user-name { font-size: 0.85rem; font-weight: 700; }
+    .user-role { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+
+    .btn-logout {
+      width: 100%; padding: 0.5rem; border-radius: 10px;
+      background: rgba(220, 38, 38, 0.1); color: #f87171;
+      border: 1px solid rgba(220, 38, 38, 0.2); cursor: pointer;
+      font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+
+    /* ─── Main Content ─── */
+    .main-wrapper {
+      margin-left: 260px;
+      padding: 2.5rem;
+      width: calc(100% - 260px);
+      display: flex; flex-direction: column; gap: 2rem;
+    }
+
+    .header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header-title h1 { font-size: 1.75rem; font-weight: 800; }
+    .header-title p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* ─── Tabs ─── */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* ─── Dashboard Tab ─── */
+    .dashboard-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+    .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    
+    .stat-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .stat-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .stat-number { font-size: 2rem; font-weight: 800; }
+
+    .campaign-list-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 1.5rem;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .card-header h3 { font-size: 1.1rem; font-weight: 700; }
+
+    .camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+    .camp-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+      overflow: hidden;
+    }
+    .camp-card:hover {
+      border-color: var(--glass-border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px -8px rgba(37, 99, 235, 0.25);
+    }
+    .camp-card-media {
+      position: relative;
+      height: 180px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .camp-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .camp-card-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(10,12,18,0.05) 0%, rgba(10,12,18,0.35) 58%, rgba(10,12,18,0.92) 100%);
+      pointer-events: none;
+    }
+    .camp-card-topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+    .camp-card-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-height: 72px;
+    }
+    .camp-card-copy h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .camp-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 0.85rem;
+      margin-top: auto;
+    }
+    .camp-card-budget {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .camp-card-budget-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+    .camp-card-budget-value {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .badge { padding: 0.25rem 0.6rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .badge-active { background: rgba(34, 197, 94, 0.1); color: #4ade80; }
+    .badge-pending { background: rgba(234, 88, 12, 0.1); color: #fb923c; }
+    .badge-accepted { background: rgba(34, 197, 94, 0.1); color: #4ade80; }
+    .badge-rejected { background: rgba(220, 38, 38, 0.1); color: #f87171; }
+    /* ─── Global Dark Scrollbar ─── */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+      z-index: 100; display: none; align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: #13141f; border: 1px solid var(--glass-border);
+      border-radius: 20px; width: 100%; max-width: 500px; padding: 2rem;
+      display: flex; flex-direction: column; gap: 1.5rem;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: transparent; border: none; color: var(--text-primary); cursor: pointer; font-size: 1.2rem; }
+    
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--input-bg); border: 1px solid var(--glass-border);
+      border-radius: 12px; color: var(--text-primary); padding: 0.75rem;
+      font-size: 0.9rem; outline: none;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .btn-action {
+      padding: 0.65rem 1.25rem; border-radius: 12px;
+      background: var(--btn-primary-bg); color: var(--btn-primary-text);
+      border: none; cursor: pointer; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h2>CreatorStudio</h2>
+        <span>Influencer Hub</span>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="tab('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="tab('browse')">Browse Campaigns</button>
+      <button class="nav-btn" onclick="tab('profile')">My Profile</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" class="user-avatar" id="avatar-img" />
+        <div class="user-info">
+          <span class="user-name" id="user-display-name">Creator Name</span>
+          <span class="user-role" id="user-role-label">Creator</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="signout()">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <div class="header-bar">
+      <div class="header-title">
+        <h1 id="greeting">Workspace</h1>
+        <p>Explore campaigns and review applications</p>
+      </div>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-section active">
+      <div class="dashboard-grid">
+        <div class="summary-row">
+          <div class="stat-card">
+            <span class="stat-title">Active Collabs</span>
+            <span class="stat-number" id="stat-active">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">Pending Applications</span>
+            <span class="stat-number" id="stat-pending">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">Total Earnings</span>
+            <span class="stat-number" id="stat-earnings">$0</span>
+          </div>
+        </div>
+
+        <div class="campaign-list-card">
+          <div class="card-header">
+            <h3>Recent Applications</h3>
+          </div>
+          <div class="camp-grid" id="my-application-cards">
+            <!-- Dynamically populated applications cards -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Browse Campaigns Tab -->
+    <div id="tab-browse" class="tab-section">
+      <div class="campaign-list-card">
+        <div class="card-header" style="border-bottom:1px solid var(--glass-border); padding-bottom:1rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:0.75rem;">
+            <button id="browse-subtab-all" class="nav-btn active" style="padding:0.4rem 0.9rem; font-size:0.85rem; width:auto;" onclick="switchBrowseSubtab('all')">
+              All Campaigns
+            </button>
+            <button id="browse-subtab-interests" class="nav-btn" style="padding:0.4rem 0.9rem; font-size:0.85rem; width:auto;" onclick="switchBrowseSubtab('interests')">
+              Your Interests
+            </button>
+          </div>
+          <span id="interests-categories-badge" style="font-size:0.75rem; color:var(--text-muted);"></span>
+        </div>
+
+        <!-- All Campaigns Container -->
+        <div id="browse-view-all">
+          <div class="camp-grid" id="browse-campaign-cards">
+            <!-- Dynamically populated campaign listing -->
+          </div>
+        </div>
+
+        <!-- Your Interests Container -->
+        <div id="browse-view-interests" style="display:none;">
+          <div class="camp-grid" id="interests-campaign-cards">
+            <!-- Dynamically populated matched campaign listing -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="tab-profile" class="tab-section">
+      <div class="profile-card">
+        <h3 style="margin-bottom: 1.5rem;">Edit Creator Profile</h3>
+        <form id="profile-form" style="display:flex; flex-direction:column; gap:1.25rem;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Creator / Full Name</label>
+              <input type="text" id="prof-name" required />
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Your Categories / Niche (Pick up to 2)</span>
+                <span id="prof-cat-count" style="font-size:0.75rem; color:var(--text-muted);">0/2 selected</span>
+              </label>
+              <div id="prof-cat-chips" style="display:flex; flex-wrap:wrap; gap:0.4rem; max-height:140px; overflow-y:auto; padding:0.6rem; background:rgba(0,0,0,0.25); border:1px solid var(--glass-border); border-radius:12px; margin-top:0.25rem;">
+                <!-- 23 category chips populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Links (editable) -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Instagram URL</label>
+              <input type="url" id="prof-instagram-url" placeholder="https://instagram.com/yourhandle" />
+            </div>
+            <div class="form-group">
+              <label>YouTube Integration</label>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button type="button" id="btn-prof-connect-youtube" style="display:flex; align-items:center; justify-content:center; gap:0.4rem; background:#ff0000; color:#fff; font-weight:700; border:none; padding:0.5rem; border-radius:8px; cursor:pointer; font-family:inherit; font-size:0.8rem; transition:opacity 0.2s;" onclick="connectProfileYouTubeOAuth()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.508a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11C6.482 20.455 12 20.455 12 20.455s7.518 0 9.388-.508a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                  Connect YouTube
+                </button>
+                <div id="prof-yt-status" style="font-size:0.75rem; color:#22c55e; display:none; font-weight:600;">
+                  Connected: <span id="prof-yt-channel-name" style="color:#fff;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Platform Stats (read-only — set by platform fetch / admin) -->
+          <div class="form-row">
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:0.4rem;">
+                Instagram Followers
+                <span style="font-size:0.68rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:var(--text-muted); padding:0.1rem 0.45rem; border-radius:6px;">Read-only</span>
+              </label>
+              <div id="prof-ig-followers-display" style="padding:0.75rem 1rem; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.06); border-radius:12px; font-size:0.9rem; color:var(--text-muted);">—</div>
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:0.4rem;">
+                YouTube Subscribers
+                <span style="font-size:0.68rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:var(--text-muted); padding:0.1rem 0.45rem; border-radius:6px;">Auto-fetched</span>
+              </label>
+              <div id="prof-yt-subs-display" style="padding:0.75rem 1rem; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.06); border-radius:12px; font-size:0.9rem; color:var(--text-muted);">—</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Location</label>
+            <select id="prof-location" style="padding:0.75rem 1rem; background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); border-radius:12px; font-size:0.9rem; color:var(--text); width:100%; outline:none;">
+              <option value="">Select a city</option>
+              <option value="Agartala">Agartala</option>
+              <option value="Agra">Agra</option>
+              <option value="Ahmedabad">Ahmedabad</option>
+              <option value="Ajmer">Ajmer</option>
+              <option value="Akola">Akola</option>
+              <option value="Aligarh">Aligarh</option>
+              <option value="Allahabad">Allahabad (Prayagraj)</option>
+              <option value="Ambattur">Ambattur</option>
+              <option value="Amravati">Amravati</option>
+              <option value="Amritsar">Amritsar</option>
+              <option value="Asansol">Asansol</option>
+              <option value="Aurangabad">Aurangabad</option>
+              <option value="Bangalore">Bangalore (Bengaluru)</option>
+              <option value="Bareilly">Bareilly</option>
+              <option value="Belgaum">Belgaum (Belagavi)</option>
+              <option value="Bellary">Bellary (Ballari)</option>
+              <option value="Bhagalpur">Bhagalpur</option>
+              <option value="Bhatpara">Bhatpara</option>
+              <option value="Bhavnagar">Bhavnagar</option>
+              <option value="Bhilai">Bhilai</option>
+              <option value="Bhilwara">Bhilwara</option>
+              <option value="Bhiwandi">Bhiwandi</option>
+              <option value="Bhopal">Bhopal</option>
+              <option value="Bhubaneswar">Bhubaneswar</option>
+              <option value="Bikaner">Bikaner</option>
+              <option value="Bokaro Steel City">Bokaro Steel City</option>
+              <option value="Chandigarh">Chandigarh</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Coimbatore">Coimbatore</option>
+              <option value="Cuttack">Cuttack</option>
+              <option value="Davanagere">Davanagere</option>
+              <option value="Dehradun">Dehradun</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Dhanbad">Dhanbad</option>
+              <option value="Dhule">Dhule</option>
+              <option value="Durgapur">Durgapur</option>
+              <option value="Faridabad">Faridabad</option>
+              <option value="Firozabad">Firozabad</option>
+              <option value="Gaya">Gaya</option>
+              <option value="Ghaziabad">Ghaziabad</option>
+              <option value="Gopalpur">Gopalpur</option>
+              <option value="Gorakhpur">Gorakhpur</option>
+              <option value="Gulbarga">Gulbarga (Kalaburagi)</option>
+              <option value="Guntur">Guntur</option>
+              <option value="Gurgaon">Gurgaon (Gurugram)</option>
+              <option value="Guwahati">Guwahati</option>
+              <option value="Gwalior">Gwalior</option>
+              <option value="Howrah">Howrah</option>
+              <option value="Hubli-Dharwad">Hubli-Dharwad</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Indore">Indore</option>
+              <option value="Jabalpur">Jabalpur</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Jalandhar">Jalandhar</option>
+              <option value="Jalgaon">Jalgaon</option>
+              <option value="Jamnagar">Jamnagar</option>
+              <option value="Jammu">Jammu</option>
+              <option value="Jamshedpur">Jamshedpur</option>
+              <option value="Jhansi">Jhansi</option>
+              <option value="Jodhpur">Jodhpur</option>
+              <option value="Kalyan-Dombivli">Kalyan-Dombivli</option>
+              <option value="Kanpur">Kanpur</option>
+              <option value="Kochi">Kochi</option>
+              <option value="Kolhapur">Kolhapur</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Korba">Korba</option>
+              <option value="Kota">Kota</option>
+              <option value="Kozhikode">Kozhikode</option>
+              <option value="Kurnool">Kurnool</option>
+              <option value="Latur">Latur</option>
+              <option value="Loni">Loni</option>
+              <option value="Lucknow">Lucknow</option>
+              <option value="Ludhiana">Ludhiana</option>
+              <option value="Madurai">Madurai</option>
+              <option value="Maheshtala">Maheshtala</option>
+              <option value="Malegaon">Malegaon</option>
+              <option value="Mangalore">Mangalore (Mangaluru)</option>
+              <option value="Meerut">Meerut</option>
+              <option value="Mira-Bhayandar">Mira-Bhayandar</option>
+              <option value="Moradabad">Moradabad</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Mysore">Mysore (Mysuru)</option>
+              <option value="Nagpur">Nagpur</option>
+              <option value="Nanded">Nanded</option>
+              <option value="Nashik">Nashik</option>
+              <option value="Navi Mumbai">Navi Mumbai</option>
+              <option value="Nellore">Nellore</option>
+              <option value="Noida">Noida</option>
+              <option value="Panaji">Panaji</option>
+              <option value="Panihati">Panihati</option>
+              <option value="Patiala">Patiala</option>
+              <option value="Patna">Patna</option>
+              <option value="Pimpri-Chinchwad">Pimpri-Chinchwad</option>
+              <option value="Pune">Pune</option>
+              <option value="Raipur">Raipur</option>
+              <option value="Rajamahendravaram">Rajamahendravaram</option>
+              <option value="Rajkot">Rajkot</option>
+              <option value="Rohtak">Rohtak</option>
+              <option value="Rourkela">Rourkela</option>
+              <option value="Sagar">Sagar</option>
+              <option value="Saharanpur">Saharanpur</option>
+              <option value="Salem">Salem</option>
+              <option value="Sangli-Miraj & Kupwad">Sangli-Miraj & Kupwad</option>
+              <option value="Shimla">Shimla</option>
+              <option value="Siliguri">Siliguri</option>
+              <option value="Solapur">Solapur</option>
+              <option value="Srinagar">Srinagar</option>
+              <option value="Surat">Surat</option>
+              <option value="Thane">Thane</option>
+              <option value="Tiruchirappalli">Tiruchirappalli</option>
+              <option value="Tirunelveli">Tirunelveli</option>
+              <option value="Tiruppur">Tiruppur</option>
+              <option value="Udaipur">Udaipur</option>
+              <option value="Ujjain">Ujjain</option>
+              <option value="Ulhasnagar">Ulhasnagar</option>
+              <option value="Vadodara">Vadodara</option>
+              <option value="Varanasi">Varanasi</option>
+              <option value="Vasai-Virar">Vasai-Virar</option>
+              <option value="Vijayawada">Vijayawada</option>
+              <option value="Visakhapatnam">Visakhapatnam</option>
+              <option value="Warangal">Warangal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Profile Avatar Photo</label>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <img id="prof-avatar-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" style="width:60px; height:60px; border-radius:12px; object-fit:cover; border:1px solid var(--glass-border);" />
+              <input type="file" id="prof-avatar-file" accept="image/*" style="flex:1;" />
+            </div>
+            <input type="hidden" id="prof-avatar" />
+          </div>
+          <div class="form-group">
+            <label>Bio / Creator Statement</label>
+            <textarea id="prof-bio" rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn-action" style="align-self: flex-end;">Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Campaign Detail View Modal (Mockup design implementation) -->
+  <div class="modal-overlay" id="campaign-detail-modal" onclick="closeDetailModal()">
+    <div class="modal-content" style="max-width: 650px; background: #0c0d16; border: 1px solid rgba(255,255,255,0.08); padding: 2rem;" onclick="event.stopPropagation()">
+      <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 1rem; margin-bottom: 1rem;">
+        <h2 style="font-size:1.3rem;">Campaign Details</h2>
+        <button class="modal-close" onclick="closeDetailModal()">×</button>
+      </div>
+      
+      <div id="detail-modal-body" style="display:flex; flex-direction:column; gap:1.25rem; max-height:500px; overflow-y:auto; padding-right:5px;">
+        <!-- Dynamically rendered detailed content based on mockup wireframe -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Campaign Proposal Modal -->
+  <div class="modal-overlay" id="apply-modal" onclick="closeApplyModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Apply to Campaign</h2>
+        <button class="modal-close" onclick="closeApplyModal()">×</button>
+      </div>
+      <form id="apply-form" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <input type="hidden" id="apply-campaign-id" />
+        <div class="form-group">
+          <label id="apply-campaign-label">Cover Letter / Pitch</label>
+          <textarea id="apply-pitch" rows="5" placeholder="Explain why you are a great fit for this campaign, what content styles you offer, etc..." required></textarea>
+        </div>
+        <button type="submit" class="btn-action" style="background:#2563eb; color:#fff;">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Submit Deliverable Modal -->
+  <div class="modal-overlay" id="submit-modal" onclick="closeSubmitModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Submit Deliverable Video</h2>
+        <button class="modal-close" onclick="closeSubmitModal()">×</button>
+      </div>
+      <form id="submit-form" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <input type="hidden" id="submit-campaign-id" />
+        <div class="form-group">
+          <label>Content Post URL (Instagram, TikTok, YouTube Link)</label>
+          <input type="url" id="submit-url" placeholder="https://instagram.com/p/..." required />
+        </div>
+
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); padding:0.85rem; border-radius:12px; display:flex; flex-direction:column; gap:0.4rem;">
+          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Brand Requirement</span>
+          <span id="submit-req-mention-label" style="font-size:0.85rem; color:var(--text-primary); font-weight:600;">Brand requires: Anywhere in the video</span>
+        </div>
+
+        <div class="form-group">
+          <label>When did you mention the product? <span style="color:var(--text-muted); font-weight:400;">(Timestamp)</span></label>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+            <input type="text" id="submit-mention-from" placeholder="From (e.g. 0:45)" />
+            <input type="text" id="submit-mention-to" placeholder="To (e.g. 1:10)" />
+          </div>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Self-reported timestamp of where in the video the product is featured.</span>
+        </div>
+
+        <div class="form-group">
+          <label>Caption / Notes</label>
+          <textarea id="submit-caption" rows="3" placeholder="Provide notes or text copies used in the post..."></textarea>
+        </div>
+        <button type="submit" class="btn-action">Submit Content</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function tab(name) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById('tab-' + name).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    // Modal Control
+    function openApplyModal(campId, campName) {
+      // Hide detail modal if open
+      closeDetailModal();
+      document.getElementById('apply-campaign-id').value = campId;
+      document.getElementById('apply-campaign-label').textContent = `Pitch for ${campName}`;
+      document.getElementById('apply-modal').style.display = 'flex';
+    }
+    function closeApplyModal() { document.getElementById('apply-modal').style.display = 'none'; }
+
+    function openDetailModal(campData, appStatus) {
+      const container = document.getElementById('detail-modal-body');
+      
+      let actionArea = '';
+      if (appStatus) {
+        actionArea = `<span class="badge badge-${appStatus.toLowerCase()}" style="padding: 0.6rem 1rem; font-size:0.9rem;">Status: ${appStatus}</span>`;
+      } else {
+        actionArea = `
+          <button class="btn-action" style="background:#2563eb; color:#fff; width:100%;" onclick="openApplyModal(${campData.id}, '${campData.name.replace(/'/g, "\\'")}')">
+            Apply to Campaign
+          </button>
+        `;
+      }
+
+      container.innerHTML = `
+        <!-- Brand Info Header -->
+        <div style="display:flex; align-items:center; gap:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem;">
+          <img src="${campData.brandLogo || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150'}" style="width:60px; height:60px; border-radius:12px; object-fit:cover; border:1px solid rgba(255,255,255,0.08);" />
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; color:#fff;">${campData.brandName}</h3>
+            <span style="font-size:0.75rem; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">${campData.brandIndustry || 'Brand Partner'}</span>
+          </div>
+        </div>
+
+        <!-- Brand Description / Ratings -->
+        <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:1rem; border-radius:12px; display:flex; flex-direction:column; gap:0.5rem;">
+          <div style="display:flex; color:#fbbf24; gap:0.25rem;">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <p style="font-size:0.85rem; color:#cbd5e1; line-height:1.5;">
+            ${campData.brandBio || 'Established brand partner coordinating direct creator collaborations.'}
+          </p>
+        </div>
+
+        <!-- Campaign Title Banner -->
+        <div style="border-left:3px solid #2563eb; padding-left:0.75rem; margin: 0.5rem 0;">
+          <span style="font-size:0.75rem; color:#94a3b8; font-weight:600; text-transform:uppercase;">Campaign Title:</span>
+          <h4 style="font-size:1.2rem; font-weight:800; color:#fff;">${campData.name}</h4>
+        </div>
+
+        <!-- Details Grid & Media Section -->
+        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:1rem;">
+          <!-- Left details block -->
+          <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:1rem; border-radius:12px; display:flex; flex-direction:column; gap:0.75rem;">
+            <h5 style="font-size:0.85rem; color:#94a3b8; font-weight:600; text-transform:uppercase;">Deliverable details:</h5>
+            <p style="font-size:0.85rem; color:#cbd5e1; line-height:1.5;">${campData.description}</p>
+          </div>
+          
+          <!-- Right media block -->
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <!-- Campaign Media Image Container -->
+            <div style="height:120px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;">
+              <img src="${campData.product_image || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=250'}" style="width:100%; height:100%; object-fit:cover;" />
+              <span style="position:absolute; bottom:0.5rem; left:0.5rem; font-size:0.7rem; background:rgba(0,0,0,0.6); padding:0.25rem 0.5rem; border-radius:4px; font-weight:600;">Product Image</span>
+            </div>
+            <!-- Campaign details notes -->
+            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:0.75rem; border-radius:12px; font-size:0.78rem; color:#94a3b8; text-align:center;">
+              Deliverable Type:<br/><strong style="color:#fff;">${campData.deliverable}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pricing / Earnings Banner -->
+        <div style="background:linear-gradient(90deg, rgba(37,99,235,0.15) 0%, rgba(12,13,22,0.5) 100%); border:1px solid rgba(37,99,235,0.3); padding:1.25rem; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.9rem; color:#94a3b8; font-weight:600;">Pricing / Earnings:</span>
+          <strong style="font-size:1.3rem; color:#fff;">${campData.budget || 'FREE Collab'}</strong>
+        </div>
+
+        <!-- Product Mention Requirement Banner -->
+        <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); padding:0.85rem 1rem; border-radius:12px; font-size:0.85rem; display:flex; align-items:center; justify-content:space-between;">
+          <span style="color:#94a3b8; font-weight:600;">Product Mention Window:</span>
+          <span style="color:#60a5fa; font-weight:700;">${API.time.formatRangeDisplay(campData.required_mention_from, campData.required_mention_to)}</span>
+        </div>
+
+        <!-- Captions / Content Material block -->
+        <div style="background:rgba(255,255,255,0.01); border:1px dashed rgba(255,255,255,0.15); padding:1rem; border-radius:12px;">
+          <p style="font-size:0.75rem; color:#94a3b8; font-weight:600; text-transform:uppercase; margin-bottom:0.4rem;">captions/content/material for the posts:</p>
+          <p style="font-size:0.8rem; color:#cbd5e1; font-style:italic; line-height:1.4;">
+            ${campData.content_guidelines && campData.content_guidelines.trim() !== ''
+              ? campData.content_guidelines
+              : 'No specific caption guidelines provided by the brand for this campaign.'}
+          </p>
+        </div>
+
+        <!-- Action / Apply Button Area -->
+        <div style="margin-top:0.5rem;">
+          ${actionArea}
+        </div>
+      `;
+      document.getElementById('campaign-detail-modal').style.display = 'flex';
+    }
+    
+    function closeDetailModal() {
+      document.getElementById('campaign-detail-modal').style.display = 'none';
+    }
+
+    function openSubmitModal(campId, reqFrom, reqTo) {
+      document.getElementById('submit-campaign-id').value = campId;
+      const reqLabel = API.time.formatRangeDisplay(reqFrom, reqTo);
+      document.getElementById('submit-req-mention-label').textContent = `Brand requires: ${reqLabel}`;
+      document.getElementById('submit-modal').style.display = 'flex';
+    }
+    function closeSubmitModal() { document.getElementById('submit-modal').style.display = 'none'; }
+
+    // Fetch and populate page data
+    async function loadData() {
+      try {
+        const profileRes = await fetch('/api/profile/me');
+        if (!profileRes.ok) {
+          window.location.href = '/';
+          return;
+        }
+        const { user, profile } = await profileRes.json();
+
+        // Redirect brand account if they access creator page
+        if (user.role === 'brand') {
+          window.location.href = '/dashboard';
+          return;
+        }
+
+        // Update profile visual display labels
+        document.getElementById('user-display-name').textContent = profile.name || 'Creator Name';
+        document.getElementById('greeting').textContent = 'Welcome, ' + (profile.name || 'Creator');
+        if (profile.avatar_url) {
+          document.getElementById('avatar-img').src = profile.avatar_url;
+          document.getElementById('prof-avatar-preview').src = profile.avatar_url;
+        }
+
+        // Store current creator profile & selected categories
+        currentCreatorProfile = profile;
+        selectedProfCategories.clear();
+        if (profile.category_1) selectedProfCategories.add(profile.category_1);
+        if (profile.category_2) selectedProfCategories.add(profile.category_2);
+        if (selectedProfCategories.size === 0 && profile.category) {
+          selectedProfCategories.add(profile.category);
+        }
+        renderProfChips();
+
+        // Fill profile editing fields
+        document.getElementById('prof-name').value = profile.name || '';
+        document.getElementById('prof-location').value = profile.location || '';
+        document.getElementById('prof-avatar').value = profile.avatar_url || '';
+        document.getElementById('prof-instagram-url').value = profile.instagram_url || '';
+        document.getElementById('prof-bio').value = profile.bio || '';
+
+        // YouTube connection display
+        if (profile.youtube_connected) {
+          document.getElementById('btn-prof-connect-youtube').textContent = 'Reconnect YouTube';
+          document.getElementById('prof-yt-status').style.display = 'block';
+          document.getElementById('prof-yt-channel-name').textContent = profile.name + ' (Connected)';
+        } else {
+          document.getElementById('btn-prof-connect-youtube').textContent = 'Connect YouTube';
+          document.getElementById('prof-yt-status').style.display = 'none';
+        }
+
+        // Read-only platform stats
+        const igCount = profile.instagram_follower_count;
+        const ytCount = profile.youtube_subscriber_count;
+        document.getElementById('prof-ig-followers-display').textContent =
+          igCount != null ? Number(igCount).toLocaleString() + ' followers' : '— (pending admin entry)';
+        document.getElementById('prof-yt-subs-display').textContent =
+          ytCount != null ? Number(ytCount).toLocaleString() + ' subscribers' : '— (auto-fetched after save)';
+
+        // Load dashboard summary metrics
+        const myAppsRes = await fetch('/api/creator/applications');
+        const myApps = await myAppsRes.json();
+        myApplications = myApps;
+
+        const activeApps = myApps.filter(a => a.status === 'Accepted');
+        const pendingApps = myApps.filter(a => a.status === 'Pending');
+
+        document.getElementById('stat-active').textContent = activeApps.length;
+        document.getElementById('stat-pending').textContent = pendingApps.length;
+
+        // Calculate earnings
+        let totalEarnings = 0;
+        activeApps.forEach(a => {
+          const rawBudget = String(a.campaignBudget || '0');
+          const num = parseInt(rawBudget.replace(/[^0-9]/g, ''));
+          if (!isNaN(num)) totalEarnings += num;
+        });
+        document.getElementById('stat-earnings').textContent = '$' + totalEarnings.toLocaleString();
+
+        // Populate recent application cards
+        const appGrid = document.getElementById('my-application-cards');
+        appGrid.innerHTML = '';
+
+        if (myApps.length === 0) {
+          appGrid.innerHTML = '<div style="color:var(--text-muted); text-align:center; width:100%; padding:2rem 0;">No applications sent. Go browse campaigns to apply!</div>';
+        } else {
+          myApps.forEach(a => {
+            const card = document.createElement('div');
+            card.className = 'camp-card';
+            card.style.cursor = 'pointer';
+
+            card.addEventListener('click', (event) => {
+              if (!event.target.closest('button')) {
+                // Synthesize campaign object to open detail modal
+                const campData = {
+                  id: a.campaign_id,
+                  name: a.campaignName,
+                  description: a.campaignDescription || '',
+                  deliverable: a.campaignDeliverable || '',
+                  budget: a.campaignBudget || '',
+                  category: a.campaignCategory || '',
+                  required_mention_from: a.required_mention_from,
+                  required_mention_to: a.required_mention_to,
+                  product_image: a.product_image,
+                  brandLogo: a.brandLogo,
+                  brandName: a.brandName
+                };
+                openDetailModal(campData, a.status);
+              }
+            });
+
+            let actionArea = '';
+            if (a.status === 'Accepted') {
+              actionArea = `
+                <button class="btn-action" style="padding:0.4rem 0.8rem; font-size:0.8rem; width:auto;" onclick="openSubmitModal(${a.campaign_id}, ${a.required_mention_from}, ${a.required_mention_to})">
+                  Submit Deliverable
+                </button>
+              `;
+            } else {
+              actionArea = `<span class="badge badge-${a.status.toLowerCase()}" style="padding:0.45rem 0.8rem;">${a.status}</span>`;
+            }
+
+            const coverImg = a.product_image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400';
+
+            card.innerHTML = `
+              <div class="camp-card-media">
+                <img src="${coverImg}" alt="${a.campaignName}" />
+              </div>
+              <div class="camp-card-topline">
+                <span class="badge badge-neutral" style="background:rgba(255,255,255,0.05);">${a.campaignCategory}</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">${a.brandName || 'Brand Partner'}</span>
+              </div>
+              <div class="camp-card-copy">
+                <h4>${a.campaignName}</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.campaignDescription || 'No description provided.'}</p>
+              </div>
+              <div class="camp-card-meta">
+                <div class="camp-card-budget">
+                  <span class="camp-card-budget-label">Budget</span>
+                  <span class="camp-card-budget-value">${a.campaignBudget || 'FREE Collab'}</span>
+                </div>
+                ${actionArea}
+              </div>
+            `;
+            appGrid.appendChild(card);
+          });
+        }
+
+        // Load open campaigns
+        const campRes = await fetch('/api/campaigns/open');
+        const openCamps = await campRes.json();
+        allOpenCampaigns = openCamps;
+
+        // Render All Campaigns tab
+        const browseGrid = document.getElementById('browse-campaign-cards');
+        renderCampaignCardGrid(browseGrid, openCamps);
+
+        // Filter and Render Your Interests tab
+        const interestsGrid = document.getElementById('interests-campaign-cards');
+        const userCats = Array.from(selectedProfCategories);
+
+        if (userCats.length === 0) {
+          interestsGrid.innerHTML = `
+            <div style="color:var(--text-muted); text-align:center; width:100%; padding:3rem 1rem;">
+              <p style="font-size:1rem; font-weight:600; color:var(--text-primary); margin-bottom:0.5rem;">No interests set on your profile yet!</p>
+              <p style="font-size:0.85rem; margin-bottom:1rem;">Go to <strong>My Profile</strong> and select up to 2 categories to see tailored campaign recommendations here.</p>
+              <button class="btn-action" style="margin:0 auto; padding:0.5rem 1.25rem; font-size:0.85rem;" onclick="tab('profile')">Set Your Interests</button>
+            </div>
+          `;
+          document.getElementById('interests-categories-badge').textContent = 'No categories selected';
+        } else {
+          document.getElementById('interests-categories-badge').textContent = 'Filtering by: ' + userCats.join(', ');
+          const matchedCamps = openCamps.filter(c => userCats.includes(c.category));
+          renderCampaignCardGrid(interestsGrid, matchedCamps);
+        }
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Upload helper function
+    async function uploadMediaFile(file) {
+      if (!file) return '';
+      const formData = new FormData();
+      formData.append('media', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.url;
+      }
+      return '';
+    }
+
+    // Live preview for creator avatar upload
+    document.getElementById('prof-avatar-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          document.getElementById('prof-avatar-preview').src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    const ALL_CATEGORIES = [
+      "Tech", "Beauty", "Fashion", "Health & Fitness", "Automobile", "Education", "Lifestyle",
+      "Food", "Travel", "Wildlife", "Pets", "Gaming", "Finance", "Business", "Home & Decor",
+      "Parenting & Family", "Entertainment & Comedy", "Music", "Sports", "Art & Photography",
+      "Real Estate", "Spirituality & Religion", "Other"
+    ];
+
+    const selectedProfCategories = new Set();
+    let currentCreatorProfile = null;
+    let allOpenCampaigns = [];
+    let myApplications = [];
+
+    function renderProfChips() {
+      const container = document.getElementById('prof-cat-chips');
+      const countEl = document.getElementById('prof-cat-count');
+      if (!container) return;
+      container.innerHTML = '';
+      if (countEl) countEl.textContent = `${selectedProfCategories.size}/2 selected`;
+
+      ALL_CATEGORIES.forEach(cat => {
+        const isSelected = selectedProfCategories.has(cat);
+        const isDisabled = !isSelected && selectedProfCategories.size >= 2;
+
+        const chip = document.createElement('div');
+        chip.style.cssText = `
+          padding: 0.25rem 0.6rem; border-radius: 8px; font-size: 0.72rem; font-weight: 600;
+          cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
+          background: ${isSelected ? 'rgba(37,99,235,0.25)' : 'rgba(255,255,255,0.05)'};
+          border: 1px solid ${isSelected ? '#3b82f6' : 'rgba(255,255,255,0.1)'};
+          color: ${isSelected ? '#93c5fd' : isDisabled ? '#475569' : '#94a3b8'};
+          user-select: none; transition: all 0.15s;
+        `;
+        chip.textContent = (isSelected ? '✓ ' : '') + cat;
+        if (!isDisabled) {
+          chip.onclick = () => {
+            if (selectedProfCategories.has(cat)) {
+              selectedProfCategories.delete(cat);
+            } else if (selectedProfCategories.size < 2) {
+              selectedProfCategories.add(cat);
+            }
+            renderProfChips();
+          };
+        }
+        container.appendChild(chip);
+      });
+    }
+
+    function switchBrowseSubtab(mode) {
+      const btnAll = document.getElementById('browse-subtab-all');
+      const btnInterests = document.getElementById('browse-subtab-interests');
+      const viewAll = document.getElementById('browse-view-all');
+      const viewInterests = document.getElementById('browse-view-interests');
+
+      if (mode === 'all') {
+        btnAll.classList.add('active');
+        btnInterests.classList.remove('active');
+        viewAll.style.display = 'block';
+        viewInterests.style.display = 'none';
+      } else {
+        btnInterests.classList.add('active');
+        btnAll.classList.remove('active');
+        viewInterests.style.display = 'block';
+        viewAll.style.display = 'none';
+      }
+    }
+
+    function renderCampaignCardGrid(container, campaigns) {
+      container.innerHTML = '';
+      if (!campaigns || campaigns.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); text-align:center; width:100%; padding:2rem 0;">No campaigns match this view.</div>';
+        return;
+      }
+      campaigns.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'camp-card';
+
+        const alreadyApplied = myApplications.find(a => a.campaign_id === c.id);
+        let actionBtn = '';
+        if (alreadyApplied) {
+          actionBtn = `<span class="badge badge-${alreadyApplied.status.toLowerCase()}" style="padding:0.45rem 0.8rem;">Applied (${alreadyApplied.status})</span>`;
+        } else {
+          actionBtn = `
+            <button class="btn-action" style="padding:0.45rem 0.8rem; font-size:0.8rem; width:auto;" onclick="openApplyModal(${c.id}, '${c.name.replace(/'/g, "\\'")}')">
+              Apply Now
+            </button>
+          `;
+        }
+
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (event) => {
+          if (!event.target.closest('button')) {
+            const appStatus = alreadyApplied ? alreadyApplied.status : null;
+            openDetailModal(c, appStatus);
+          }
+        });
+
+        // Use campaign product image or fallback
+        const coverImg = c.product_image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400';
+
+        card.innerHTML = `
+          <div class="camp-card-media">
+            <img src="${coverImg}" alt="${c.product || 'Campaign'}" />
+          </div>
+          <div class="camp-card-topline">
+            <span class="badge badge-neutral" style="background:rgba(255,255,255,0.05);">${c.category}</span>
+            <span style="font-size:0.75rem; color:var(--text-muted);">${c.brandName || 'Brand Partner'}</span>
+          </div>
+          <div class="camp-card-copy">
+            <h4>${c.name}</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${c.description}</p>
+          </div>
+          <div class="camp-card-meta">
+            <div class="camp-card-budget">
+              <span class="camp-card-budget-label">Budget</span>
+              <span class="camp-card-budget-value">${c.budget || 'FREE Collab'}</span>
+            </div>
+            ${actionBtn}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Save profile changes
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      let avatarUrl = document.getElementById('prof-avatar').value;
+      const avatarFile = document.getElementById('prof-avatar-file').files[0];
+      if (avatarFile) {
+        const uploadedUrl = await uploadMediaFile(avatarFile);
+        if (uploadedUrl) avatarUrl = uploadedUrl;
+      }
+
+      const catArr = Array.from(selectedProfCategories);
+
+      const body = {
+        name: document.getElementById('prof-name').value,
+        category_1: catArr[0] || '',
+        category_2: catArr[1] || '',
+        category: catArr[0] || 'Lifestyle',
+        instagram_url: document.getElementById('prof-instagram-url').value.trim() || null,
+        location: document.getElementById('prof-location').value,
+        avatar_url: avatarUrl,
+        bio: document.getElementById('prof-bio').value
+      };
+
+      // If YouTube OAuth was connected during this edit session, send it
+      if (profileYoutubeOAuthData) {
+        body.youtube_connected        = true;
+        body.youtube_channel_id       = profileYoutubeOAuthData.channelId;
+        body.youtube_channel_url      = profileYoutubeOAuthData.channelUrl;
+        body.youtube_subscriber_count = profileYoutubeOAuthData.subscriberCount;
+        body.youtube_refresh_token    = profileYoutubeOAuthData.refreshToken;
+      }
+
+      const res = await fetch('/api/profile/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        alert('Profile saved!');
+        loadData();
+      }
+    });
+
+    // Apply to campaign
+    document.getElementById('apply-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const campaignId = document.getElementById('apply-campaign-id').value;
+      const pitch = document.getElementById('apply-pitch').value;
+
+      const res = await fetch('/api/campaigns/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ campaign_id: campaignId, pitch })
+      });
+
+      if (res.ok) {
+        closeApplyModal();
+        loadData();
+        document.getElementById('apply-form').reset();
+      } else {
+        const data = await res.json();
+        alert(data.error || 'Failed to submit application.');
+      }
+    });
+
+    // Submit deliverable URL
+    document.getElementById('submit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const campaignId = document.getElementById('submit-campaign-id').value;
+      const url = document.getElementById('submit-url').value;
+      const caption = document.getElementById('submit-caption').value;
+      const mentionFromStr = document.getElementById('submit-mention-from').value;
+      const mentionToStr = document.getElementById('submit-mention-to').value;
+
+      const payload = {
+        campaign_id: campaignId,
+        content_url: url,
+        caption,
+        reported_mention_from: API.time.parseMmSs(mentionFromStr),
+        reported_mention_to: API.time.parseMmSs(mentionToStr)
+      };
+
+      const res = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        closeSubmitModal();
+        loadData();
+        document.getElementById('submit-form').reset();
+        alert('Deliverable submitted successfully!');
+      } else {
+        const data = await res.json();
+        alert(data.error || 'Failed to submit content.');
+      }
+    });
+
+    let profileYoutubeOAuthData = null;
+
+    function connectProfileYouTubeOAuth() {
+      const width = 600, height = 600;
+      const left = (window.innerWidth - width) / 2;
+      const top = (window.innerHeight - height) / 2;
+      
+      window.open(
+        '/auth/youtube',
+        'YouTubeAuthPopup',
+        `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`
+      );
+    }
+
+    window.addEventListener('message', async (event) => {
+      if (event.data && event.data.type === 'YOUTUBE_AUTH_SUCCESS') {
+        profileYoutubeOAuthData = event.data;
+        
+        document.getElementById('btn-prof-connect-youtube').textContent = 'Connecting…';
+        
+        try {
+          const res = await fetch('/api/profile/connect-youtube', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              channelId: event.data.channelId,
+              channelUrl: event.data.channelUrl,
+              subscriberCount: event.data.subscriberCount,
+              refreshToken: event.data.refreshToken
+            })
+          });
+          if (res.ok) {
+            document.getElementById('btn-prof-connect-youtube').textContent = 'Reconnect YouTube';
+            document.getElementById('prof-yt-status').style.display = 'block';
+            document.getElementById('prof-yt-channel-name').textContent = event.data.channelName;
+            document.getElementById('prof-yt-subs-display').textContent =
+              event.data.subscriberCount != null ? Number(event.data.subscriberCount).toLocaleString() + ' subscribers' : 'Hidden';
+            alert('YouTube connected and saved successfully!');
+            loadData();
+          } else {
+            alert('Failed to save YouTube connection to database.');
+            document.getElementById('btn-prof-connect-youtube').textContent = 'Connect YouTube';
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Network error saving YouTube connection.');
+          document.getElementById('btn-prof-connect-youtube').textContent = 'Connect YouTube';
+        }
+      } else if (event.data && event.data.type === 'YOUTUBE_AUTH_ERROR') {
+        alert(`YouTube Connection Failed: ${event.data.error}`);
+      }
+    });
+
+    async function signout() {
+      await fetch('/api/auth/signout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

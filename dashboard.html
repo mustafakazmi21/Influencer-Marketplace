@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandFlow — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/public/js/api.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg-color: #0b0c10;
+      --bg-gradient: radial-gradient(ellipse at top left, #181a24 0%, #0b0c10 70%);
+      --glass-bg: rgba(24, 27, 38, 0.75);
+      --glass-bg-hover: rgba(34, 38, 54, 0.9);
+      --glass-card-bg: rgba(18, 20, 30, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-border-hover: rgba(255, 255, 255, 0.2);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #f8fafc;
+      --accent-hover: #e2e8f0;
+      --btn-primary-bg: #f8fafc;
+      --btn-primary-text: #0f172a;
+      --btn-primary-hover: #e2e8f0;
+      --input-bg: rgba(12, 14, 22, 0.85);
+      --shadow-sm: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+      --blur: blur(20px);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-color);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      position: fixed;
+      top: 1rem; left: 1rem; bottom: 1rem;
+      width: 240px;
+      background: var(--glass-card-bg);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+      padding: 1.25rem 1rem;
+      z-index: 50;
+    }
+
+    .sidebar-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding-bottom: 1.25rem; margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .brand-title h2 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; }
+    .brand-title span { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .nav-links { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 0.9rem; border-radius: 12px;
+      color: var(--text-secondary); background: transparent;
+      border: none; cursor: pointer; text-align: left;
+      font-size: 0.9rem; font-weight: 600; width: 100%;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .nav-btn.active { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+    .sidebar-footer {
+      padding-top: 1.25rem; border-top: 1px solid var(--glass-border);
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+
+    .user-card {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem;
+      border-radius: 12px; background: rgba(255,255,255,0.03);
+    }
+    .user-avatar { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+    .user-info { display: flex; flex-direction: column; }
+    .user-name { font-size: 0.85rem; font-weight: 700; }
+    .user-role { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+
+    .btn-logout {
+      width: 100%; padding: 0.5rem; border-radius: 10px;
+      background: rgba(220, 38, 38, 0.1); color: #f87171;
+      border: 1px solid rgba(220, 38, 38, 0.2); cursor: pointer;
+      font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+
+    /* ─── Main Content ─── */
+    .main-wrapper {
+      margin-left: 260px;
+      padding: 2.5rem;
+      width: calc(100% - 260px);
+      display: flex; flex-direction: column; gap: 2rem;
+    }
+
+    .header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header-title h1 { font-size: 1.75rem; font-weight: 800; }
+    .header-title p { font-size: 0.9rem; color: var(--text-muted); }
+
+    .btn-create {
+      padding: 0.65rem 1.25rem; border-radius: 12px;
+      background: var(--btn-primary-bg); color: var(--btn-primary-text);
+      border: none; cursor: pointer; font-weight: 700;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    /* ─── Tabs ─── */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* ─── Dashboard Tab ─── */
+    .dashboard-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+    .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    
+    .stat-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .stat-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .stat-number { font-size: 2rem; font-weight: 800; }
+
+    .campaign-list-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 1.5rem;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .card-header h3 { font-size: 1.1rem; font-weight: 700; }
+
+    .camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+    .camp-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+      overflow: hidden;
+    }
+    .camp-card:hover {
+      border-color: var(--glass-border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px -8px rgba(37, 99, 235, 0.25);
+    }
+    .camp-card-media {
+      position: relative;
+      height: 180px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .camp-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .camp-card-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(10,12,18,0.05) 0%, rgba(10,12,18,0.35) 58%, rgba(10,12,18,0.92) 100%);
+      pointer-events: none;
+    }
+    .camp-card-topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+    .camp-card-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-height: 72px;
+    }
+    .camp-card-copy h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .camp-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 0.85rem;
+      margin-top: auto;
+    }
+    .camp-card-budget {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .camp-card-budget-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+    .camp-card-budget-value {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .badge { padding: 0.25rem 0.6rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .badge-active { background: rgba(34, 197, 94, 0.1); color: #4ade80; }
+
+    /* ─── Global Dark Scrollbar ─── */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ─── Create Campaign Modal ─── */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+      z-index: 100; display: none; align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: #13141f; border: 1px solid var(--glass-border);
+      border-radius: 20px; width: 95%; max-width: 900px; padding: 2rem;
+      display: flex; flex-direction: column; gap: 1.5rem;
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: transparent; border: none; color: var(--text-primary); cursor: pointer; font-size: 1.2rem; }
+    
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--input-bg); border: 1px solid var(--glass-border);
+      border-radius: 12px; color: var(--text-primary); padding: 0.75rem;
+      font-size: 0.9rem; outline: none;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* ─── Compensation / Product Section ─── */
+    .comp-toggle-row {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .comp-toggle-row input[type=checkbox] { width: 16px; height: 16px; accent-color: #f8fafc; cursor: pointer; }
+    .comp-toggle-row label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; margin: 0; }
+    .product-entry {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem;
+      align-items: center;
+      padding: 0.75rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+    }
+    .btn-add-product {
+      padding: 0.5rem 1rem; border-radius: 8px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-secondary); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-add-product:hover { background: rgba(255,255,255,0.09); }
+    .btn-remove-product {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.2);
+      color: #f87171; font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-remove-product:hover { background: rgba(220,38,38,0.15); }
+    .budget-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* ─── Confirmation Modal ─── */
+    #confirm-modal .modal-content {
+      max-width: 460px;
+      gap: 1.25rem;
+    }
+    .confirm-notes { display: flex; flex-direction: column; gap: 0.6rem; }
+    .confirm-note {
+      background: rgba(251,191,36,0.06);
+      border: 1px solid rgba(251,191,36,0.2);
+      border-radius: 10px; padding: 0.75rem 1rem;
+      font-size: 0.82rem; color: #fbbf24; line-height: 1.5;
+    }
+    .confirm-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+    .btn-cancel-confirm {
+      padding: 0.6rem 1.25rem; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-secondary); font-weight: 600; cursor: pointer;
+    }
+    .btn-proceed {
+      padding: 0.6rem 1.25rem; border-radius: 10px;
+      background: #f8fafc; color: #0f172a;
+      border: none; font-weight: 700; cursor: pointer;
+    }
+
+    /* ─── Template Chips ─── */
+    .chip-section-hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      opacity: 0.7;
+      margin-bottom: 0.25rem;
+    }
+    .chip-row {
+      display: flex; flex-wrap: wrap; gap: 0.35rem;
+      margin-bottom: 0.5rem;
+    }
+    .chip {
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.73rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: #64748b;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+      user-select: none;
+      letter-spacing: 0.01em;
+    }
+    .chip:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.18);
+      color: #cbd5e1;
+    }
+    .chip.active {
+      background: rgba(248,250,252,0.1);
+      border-color: rgba(248,250,252,0.35);
+      color: #f8fafc;
+    }
+    .chip.active::before {
+      content: '✓ ';
+      font-size: 0.65rem;
+      opacity: 0.8;
+    }
+
+    /* Profile Form styling */
+    .profile-card {
+      background: var(--glass-card-bg); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 2rem; max-width: 700px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h2>BrandFlow</h2>
+        <span>Marketplace</span>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="tab('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="tab('profile')">Profile</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150" class="user-avatar" id="avatar-img" />
+        <div class="user-info">
+          <span class="user-name" id="user-display-name">Brand Account</span>
+          <span class="user-role" id="user-role-label">Brand</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="signout()">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <div class="header-bar">
+      <div class="header-title">
+        <h1 id="greeting">Workspace</h1>
+        <p>Manage your influencer sponsorship pipelines</p>
+      </div>
+      <button class="btn-create" onclick="openModal()">
+        <span>+ Create Campaign</span>
+      </button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-section active">
+      <div class="dashboard-grid">
+        <div class="summary-row">
+          <div class="stat-card">
+            <span class="stat-title">Active Campaigns</span>
+            <span class="stat-number" id="stat-active">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">Total Applicants</span>
+            <span class="stat-number" id="stat-applicants">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">Budget Deployed</span>
+            <span class="stat-number" id="stat-budget">$0</span>
+          </div>
+        </div>
+
+        <div class="campaign-list-card">
+          <div class="card-header">
+            <h3>Your Campaigns</h3>
+          </div>
+          <div id="campaign-cards" class="camp-grid">
+            <!-- Dynamically populated card grid -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="tab-profile" class="tab-section">
+      <div class="profile-card">
+        <h3 style="margin-bottom: 1.5rem;">Edit Profile</h3>
+        <form id="profile-form" style="display:flex; flex-direction:column; gap:1.25rem;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" id="prof-company-name" required />
+            </div>
+            <div class="form-group">
+              <label>Contact Person</label>
+              <input type="text" id="prof-contact" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Industry</label>
+              <input type="text" id="prof-industry" />
+            </div>
+            <div class="form-group">
+              <label>Website</label>
+              <input type="url" id="prof-website" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Brand Logo Photo</label>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <img id="prof-logo-preview" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150" style="width:60px; height:60px; border-radius:12px; object-fit:cover; border:1px solid var(--glass-border);" />
+              <input type="file" id="prof-logo-file" accept="image/*" style="flex:1;" />
+            </div>
+            <input type="hidden" id="prof-logo" />
+          </div>
+          <div class="form-group">
+            <label>Company Overview / Bio</label>
+            <textarea id="prof-bio" rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn-create" style="align-self: flex-end;">Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Applications Viewer Modal -->
+  <div class="modal-overlay" id="applications-modal" onclick="closeAppsModal()">
+    <div class="modal-content" style="max-width: 700px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="apps-modal-title">Campaign Applications</h2>
+        <button class="modal-close" onclick="closeAppsModal()">×</button>
+      </div>
+      <div id="apps-modal-body" style="max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: 1.25rem; padding-right: 5px;">
+        <!-- Dynamically loaded campaign details & application list -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 style="font-size:1.1rem;">Before you launch…</h2>
+      </div>
+      <div class="confirm-notes" id="confirm-notes-body"></div>
+      <p style="font-size:0.82rem; color:var(--text-muted);">Do you want to continue with these settings?</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel-confirm" onclick="closeConfirmModal()">Go Back</button>
+        <button class="btn-proceed" onclick="submitCampaign()">Continue &amp; Launch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Campaign Modal -->
+  <div class="modal-overlay" id="campaign-modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Create Campaign</h2>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <form id="campaign-form" novalidate style="display:flex; flex-direction:column; gap:1rem;">
+
+        <!-- Row 1: Name -->
+        <div class="form-group">
+          <label>Campaign Name</label>
+          <input type="text" id="camp-name" placeholder="Summer product review" />
+        </div>
+
+        <!-- Row 2: Product + Image + Category -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" id="camp-product" placeholder="Nexus Earbuds" />
+          </div>
+          <div class="form-group">
+            <label>Product Image <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+            <input type="file" id="camp-product-img-file" accept="image/*" />
+            <input type="hidden" id="camp-product-image" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <select id="camp-category">
+            <option>Tech</option>
+            <option>Beauty</option>
+            <option>Fashion</option>
+            <option>Health &amp; Fitness</option>
+            <option>Automobile</option>
+            <option>Education</option>
+            <option>Lifestyle</option>
+            <option>Food</option>
+            <option>Travel</option>
+            <option>Wildlife</option>
+            <option>Pets</option>
+            <option>Gaming</option>
+            <option>Finance</option>
+            <option>Business</option>
+            <option>Home &amp; Decor</option>
+            <option>Parenting &amp; Family</option>
+            <option>Entertainment &amp; Comedy</option>
+            <option>Music</option>
+            <option>Sports</option>
+            <option>Art &amp; Photography</option>
+            <option>Real Estate</option>
+            <option>Spirituality &amp; Religion</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <!-- Row 3: Deliverables (full width) -->
+        <div class="form-group">
+          <label>Deliverables</label>
+          <input type="text" id="camp-deliverables" placeholder="e.g. 1× YouTube Review + 2× Instagram Stories" />
+        </div>
+
+        <div class="form-group">
+          <label>Product Mention Time Window <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+            <input type="text" id="camp-mention-from" placeholder="From (e.g. 0:30)" />
+            <input type="text" id="camp-mention-to" placeholder="To (e.g. 1:00)" />
+          </div>
+          <span class="budget-hint">Optional — require product mention in a specific video window. Leave empty for "Anywhere in the video".</span>
+        </div>
+
+        <!-- Row 4: Budget | Min Followers | Deadline -->
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Budget / Price <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+            <input type="text" id="camp-budget" placeholder="e.g. $2,500 — leave empty if unpaid" />
+            <span class="budget-hint">Leave empty = FREE collab (unless products offered)</span>
+          </div>
+          <div class="form-group">
+            <label>Min. Followers <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+            <input type="number" id="camp-min-followers" placeholder="e.g. 5000" min="0" />
+            <span class="budget-hint">Leave empty = open to all</span>
+          </div>
+          <div class="form-group">
+            <label>Deadline</label>
+            <input type="date" id="camp-deadline" />
+          </div>
+        </div>
+
+        <!-- Product Compensation -->
+        <div class="comp-toggle-row" onclick="document.getElementById('camp-products-chk').click(); event.stopPropagation();">
+          <input type="checkbox" id="camp-products-chk" onchange="toggleProductSection()" onclick="event.stopPropagation()" />
+          <label for="camp-products-chk">Offer products as compensation (alongside or instead of cash)</label>
+        </div>
+        <div id="product-section" style="display:none; flex-direction:column; gap:0.6rem;">
+          <div id="product-list" style="display:flex; flex-direction:column; gap:0.5rem;">
+            <!-- product rows injected here -->
+          </div>
+          <button type="button" class="btn-add-product" onclick="addProductRow()">+ Add Product</button>
+        </div>
+
+        <!-- Campaign Description -->
+        <div class="form-group">
+          <label>Campaign Description</label>
+          <span class="chip-section-hint">Pick one to pre-fill a template — edit freely after</span>
+          <div class="chip-row" id="desc-chips">
+            <span class="chip" onclick="fillTemplate('desc','product_review')">Product Review</span>
+            <span class="chip" onclick="fillTemplate('desc','unboxing')">Unboxing</span>
+            <span class="chip" onclick="fillTemplate('desc','tutorial')">Tutorial / How-To</span>
+            <span class="chip" onclick="fillTemplate('desc','lifestyle')">Lifestyle Integration</span>
+            <span class="chip" onclick="fillTemplate('desc','giveaway')">Giveaway</span>
+            <span class="chip" onclick="fillTemplate('desc','event')">Event / Launch</span>
+          </div>
+          <textarea id="camp-desc" rows="4" placeholder="What is this campaign about? What products are featured?"></textarea>
+        </div>
+
+        <!-- Content Guidelines -->
+        <div class="form-group">
+          <label>Captions / Content Guidelines for Influencers</label>
+          <span class="chip-section-hint">Select multiple — sections will be structured automatically</span>
+          <div class="chip-row" id="guide-chips">
+            <span class="chip" onclick="toggleGuideChip(this,'standard')">Standard Tags</span>
+            <span class="chip" onclick="toggleGuideChip(this,'product_focus')">Product Focus</span>
+            <span class="chip" onclick="toggleGuideChip(this,'story_format')">Story Format</span>
+            <span class="chip" onclick="toggleGuideChip(this,'ftc')">FTC Disclosure</span>
+            <span class="chip" onclick="toggleGuideChip(this,'dos_donts')">Do's &amp; Don'ts</span>
+            <span class="chip" onclick="toggleGuideChip(this,'reel_short')">Reel / Short</span>
+          </div>
+          <textarea id="camp-guidelines" rows="5" placeholder="Select chips above, or write your own guidelines..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-create" style="justify-content:center;">Review &amp; Launch</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ─── Template Chip Data ───
+    const TEMPLATES = {
+      desc: {
+        product_review: `We're looking for creators to do an honest, in-depth review of [Product Name]. Share your genuine experience — what you love, how it fits into your daily routine, and why your audience would benefit from it. The review should feel authentic and personal, not scripted. Highlight key product features and include your unique referral link in the bio.`,
+        unboxing: `We'd love for you to capture the full unboxing experience of [Product Name] — from receiving the package to the first impressions. Show the packaging, accessories, and your real-time reaction. Keep it energetic and genuine. This is a great opportunity to build excitement and intrigue around the product launch.`,
+        tutorial: `Create a step-by-step tutorial showing your audience exactly how to use [Product Name]. Walk them through the setup, key features, and practical use cases. Make it educational and easy to follow. Bonus points for showcasing creative or unexpected ways to use the product that your audience might not have thought of.`,
+        lifestyle: `We want to see [Product Name] naturally woven into your everyday lifestyle content. Whether it's your morning routine, a travel vlog, or a day-in-the-life video — show how the product fits seamlessly into real life. We're not looking for a hard sell; just authentic integration that feels true to your content style.`,
+        giveaway: `Partner with us to run a giveaway for [Product Name]! Ask your audience to follow our brand, like the post, and tag a friend to enter. This is a great engagement driver for both your audience and ours. Giveaway winner will be selected and fulfilled directly by us — you just post and announce. All giveaway rules must comply with the platform's policies.`,
+        event: `We're launching [Product Name] / hosting [Event Name] and want you to be part of the moment! Create content around the launch/event — share the announcement, build anticipation with your audience, and cover any key highlights. We'll provide you with all necessary assets, press kits, and early access information ahead of the date.`
+      },
+      guide: {
+        standard:      { label: 'Standard Tags',   text: `• Tag @[yourbrand] in the post caption and in the content itself\n• Use hashtags: #[BrandName] #[CampaignHashtag] #ad\n• Include your referral/affiliate link in bio and mention it in content\n• Post must remain live for a minimum of 30 days\n• Send us the post link within 24 hours of publishing` },
+        product_focus: { label: 'Product Focus',   text: `• The product must be clearly visible and in focus for at least 5 seconds\n• Show the product being actively used, not just held\n• Do not crop or obscure the product logo/branding\n• Avoid cluttered backgrounds — keep product as the hero of the shot\n• Natural lighting preferred; ring lights acceptable for beauty/skincare\n• Close-up detail shots appreciated` },
+        story_format:  { label: 'Story Format',    text: `• Post a minimum of 3 Stories in sequence leading up to/about the product\n• Include a swipe-up link or "Link in Bio" sticker where applicable\n• Use poll, question, or countdown stickers to drive engagement\n• Stories must remain active for at least 24 hours\n• Screen recordings of Stories must be shared with us before deletion\n• Tag @[yourbrand] in at least one Story frame` },
+        ftc:           { label: 'FTC Disclosure',  text: `• This post must be clearly disclosed as a paid partnership\n• Use "#ad", "#sponsored", or "#gifted" prominently in the caption (not buried)\n• Instagram/TikTok paid partnership label must be turned ON\n• Do NOT use vague terms like "#collab" or "#partner" as the sole disclosure\n• Disclosure must appear before the "more" cutoff in caption\n• Comply with all FTC and local advertising authority guidelines` },
+        dos_donts:     { label: "Do's & Don'ts",   text: `✅ DO:\n• Show genuine enthusiasm for the product\n• Mention 2–3 specific features you personally like\n• Use the product in a context relevant to your niche\n• Respond to audience comments about the product\n\n❌ DON'T:\n• Make false or exaggerated claims about the product\n• Compare negatively to competitor brands by name\n• Post content that contradicts our brand values\n• Re-use or repurpose this content for other sponsors\n• Edit, repost, or delete without prior written approval` },
+        reel_short:    { label: 'Reel / Short',    text: `• Format: Vertical (9:16), minimum 1080p resolution\n• Duration: 15–60 seconds (30s sweet spot preferred)\n• Hook in the first 2 seconds — start with energy or a bold statement\n• Use trending audio OR brand-provided audio track (we'll share files)\n• Add on-screen text overlay for key product callout\n• No jump cuts longer than 1 second — keep pace fast and dynamic\n• Submit draft to us for review before publishing` }
+      }
+    };
+
+    // ─── State ───
+    let activeDescChip = null;          // single-select for description
+    const activeGuideChips = new Set(); // multi-select for guidelines
+    let currentBrandName = '';
+    let allCampaigns = [];
+
+    // ─── Helpers ───
+    function applySubstitutions(text) {
+      const brandName   = currentBrandName || '[Your Brand]';
+      const productRaw  = document.getElementById('camp-product').value.trim();
+      const productName = productRaw !== '' ? productRaw : '[Product Name]';
+      return text
+        .replace(/\[yourbrand\]/gi,      '@' + brandName)
+        .replace(/\[BrandName\]/gi,       brandName)
+        .replace(/\[Brand Name\]/gi,      brandName)
+        .replace(/\[CampaignHashtag\]/gi, '#' + brandName.replace(/\s+/g, ''))
+        .replace(/\[Product Name\]/gi,    productName)
+        .replace(/\[Product\]/gi,         productName);
+    }
+
+    function rebuildGuideTextarea() {
+      const textarea = document.getElementById('camp-guidelines');
+      if (activeGuideChips.size === 0) {
+        textarea.value = '';
+        return;
+      }
+      // Order by the original chip order
+      const order = ['standard','product_focus','story_format','ftc','dos_donts','reel_short'];
+      const sections = order
+        .filter(k => activeGuideChips.has(k))
+        .map(k => {
+          const { label, text } = TEMPLATES.guide[k];
+          return `── ${label} ──\n${applySubstitutions(text)}`;
+        });
+      textarea.value = sections.join('\n\n');
+    }
+
+    function flashTextarea(id) {
+      const el = document.getElementById(id);
+      el.style.transition = 'border-color 0.2s';
+      el.style.borderColor = 'rgba(248,250,252,0.4)';
+      setTimeout(() => { el.style.borderColor = ''; }, 600);
+    }
+
+    // ─── Description: single-select ───
+    function fillTemplate(group, key) {
+      const textarea  = document.getElementById('camp-desc');
+      const chipRow   = document.getElementById('desc-chips');
+      // Toggle off if same chip
+      if (activeDescChip === key) {
+        activeDescChip = null;
+        textarea.value = '';
+        chipRow.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        return;
+      }
+      activeDescChip = key;
+      textarea.value = applySubstitutions(TEMPLATES.desc[key]);
+      chipRow.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      flashTextarea('camp-desc');
+      textarea.focus();
+    }
+
+    // ─── Guidelines: multi-select ───
+    function toggleGuideChip(el, key) {
+      if (activeGuideChips.has(key)) {
+        activeGuideChips.delete(key);
+        el.classList.remove('active');
+      } else {
+        activeGuideChips.add(key);
+        el.classList.add('active');
+      }
+      rebuildGuideTextarea();
+      flashTextarea('camp-guidelines');
+    }
+
+    // ─── Reset all chips ───
+    function resetChips() {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      activeDescChip = null;
+      activeGuideChips.clear();
+    }
+
+    // Tab switching
+    function tab(name) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById('tab-' + name).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    // Modal Control
+    function openModal() { document.getElementById('campaign-modal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('campaign-modal').style.display = 'none'; }
+    
+    function openAppsModal() { document.getElementById('applications-modal').style.display = 'flex'; }
+    function closeAppsModal() { document.getElementById('applications-modal').style.display = 'none'; }
+    function formatDateOnly(value) {
+      if (!value) return 'No deadline';
+      return String(value).split('T')[0];
+    }
+
+    // Fetch and populate page data
+    async function loadData() {
+      try {
+        const profileRes = await fetch('/api/profile/me');
+        if (!profileRes.ok) {
+          window.location.href = '/';
+          return;
+        }
+        const { user, profile } = await profileRes.json();
+
+        // Redirect creator account if they access brand page
+        if (user.role === 'creator') {
+          window.location.href = '/creator';
+          return;
+        }
+
+        // Update profile visual display labels
+        document.getElementById('user-display-name').textContent = profile.company_name || 'Brand Account';
+        document.getElementById('greeting').textContent = 'Welcome, ' + (profile.company_name || 'Brand');
+        currentBrandName = profile.company_name || '';  // store for template chips
+        if (profile.logo_url) {
+          document.getElementById('avatar-img').src = profile.logo_url;
+          document.getElementById('prof-logo-preview').src = profile.logo_url;
+        }
+
+        // Fill profile editing fields
+        document.getElementById('prof-company-name').value = profile.company_name || '';
+        document.getElementById('prof-contact').value = profile.contact_person || '';
+        document.getElementById('prof-industry').value = profile.industry || '';
+        document.getElementById('prof-website').value = profile.website || '';
+        document.getElementById('prof-logo').value = profile.logo_url || '';
+        document.getElementById('prof-bio').value = profile.bio || '';
+
+        // Load campaigns
+        const campRes = await fetch('/api/campaigns');
+        const campaigns = await campRes.json();
+        allCampaigns = campaigns;
+        
+        document.getElementById('stat-active').textContent = campaigns.length;
+        
+        let totalApps = 0;
+        let totalBudget = 0;
+        const cardContainer = document.getElementById('campaign-cards');
+        cardContainer.innerHTML = '';
+
+        if (campaigns.length === 0) {
+          cardContainer.innerHTML = '<div style="color:var(--text-muted); text-align:center; width:100%; padding:2rem 0;">No campaigns created yet. Click "+ Create Campaign" above!</div>';
+        } else {
+          campaigns.forEach(c => {
+            totalApps += parseInt(c.applicantsCount) || 0;
+            
+            // Basic budget accumulator
+            const rawBudget = String(c.budget || '0');
+            const num = parseInt(rawBudget.replace(/[^0-9]/g, ''));
+            if (!isNaN(num)) totalBudget += num;
+
+            const card = document.createElement('div');
+            card.className = 'camp-card';
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', (event) => {
+              if (!event.target.closest('button')) {
+                viewApplications(c.id, c.name);
+              }
+            });
+
+            card.innerHTML = `
+              <div class="camp-card-media">
+                <img src="${c.product_image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200'}" alt="${c.product || c.name}" />
+              </div>
+              <div class="camp-card-topline">
+                <span class="badge badge-neutral" style="background:rgba(255,255,255,0.05);">${c.category}</span>
+                <span class="badge ${c.status === 'Closed' ? 'badge-danger' : 'badge-active'}">${c.status}</span>
+              </div>
+              <div class="camp-card-copy">
+                <h4>${c.name}</h4>
+                <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.4; margin:0;">${c.product || 'Campaign product'}</p>
+                <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4; margin:0;">Apply by ${formatDateOnly(c.deadline)}</p>
+              </div>
+              <div class="camp-card-meta">
+                <div class="camp-card-budget">
+                  <span class="camp-card-budget-label">Budget</span>
+                  <span class="camp-card-budget-value">${c.budget || 'FREE Collab'}</span>
+                </div>
+                <button class="btn-create" style="padding:0.4rem 0.8rem; font-size:0.75rem; border-radius:8px;" onclick="viewApplications(${c.id}, '${c.name.replace(/'/g, "\\'")}', event)">
+                  View Apps (${c.applicantsCount})
+                </button>
+              </div>
+            `;
+            cardContainer.appendChild(card);
+          });
+        }
+
+        document.getElementById('stat-applicants').textContent = totalApps;
+        document.getElementById('stat-budget').textContent = '$' + totalBudget.toLocaleString();
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function viewApplications(campaignId, campaignName, event) {
+      if (event) event.stopPropagation();
+      document.getElementById('apps-modal-title').textContent = `Campaign Review: ${campaignName}`;
+      
+      const bodyContainer = document.getElementById('apps-modal-body');
+      bodyContainer.innerHTML = '<div style="color:var(--text-muted);">Loading details...</div>';
+      openAppsModal();
+
+      try {
+        const [appRes, subRes] = await Promise.all([
+          fetch(`/api/campaigns/${campaignId}/applications`),
+          fetch(`/api/submissions/campaign/${campaignId}`)
+        ]);
+
+        const apps = await appRes.json();
+        const subs = subRes.ok ? await subRes.json() : [];
+        
+        bodyContainer.innerHTML = '';
+
+        // Find campaign data from local array
+        const campData = allCampaigns.find(c => c.id === campaignId);
+        if (campData) {
+          const detailsDiv = document.createElement('div');
+          detailsDiv.className = 'glass-panel';
+          detailsDiv.style.cssText = 'padding:1.25rem; display:flex; flex-direction:column; gap:1rem; border-left:3px solid #6366f1; background:rgba(99,102,241,0.02);';
+          
+          detailsDiv.innerHTML = `
+            <div style="display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:start;">
+              <div>
+                <h4 style="font-size:0.95rem; font-weight:700; color:#fff;">Campaign Details</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">
+                  Category: <strong style="color:var(--text-secondary);">${campData.category}</strong> · 
+                  Deadline: <strong style="color:var(--text-secondary);">${campData.deadline.split('T')[0]}</strong>
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+                <span class="badge ${campData.status === 'Closed' ? 'badge-danger' : 'badge-active'}" style="padding:0.4rem 0.8rem; font-size:0.8rem;">${campData.status}</span>
+                <span class="badge badge-active" style="padding:0.4rem 0.8rem; font-size:0.8rem;">Budget: ${campData.budget || 'FREE Collab'}</span>
+                ${campData.status !== 'Closed' ? `
+                  <button class="btn-create" style="padding:0.45rem 0.9rem; font-size:0.78rem; background:#ef4444; color:#fff;" onclick="closeCampaign(${campaignId}, '${campaignName.replace(/'/g, "\\'")}')">
+                    Close Campaign
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            
+            <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:1rem;">
+              <div style="background:rgba(0,0,0,0.2); padding:0.85rem; border-radius:8px; display:flex; flex-direction:column; gap:0.5rem;">
+                <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Description</span>
+                <p style="font-size:0.82rem; line-height:1.4; color:var(--text-secondary);">${campData.description || 'No description provided.'}</p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                ${campData.product_image ? `
+                  <div style="height:100px; background:rgba(255,255,255,0.02); border:1px solid var(--glass-border); border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                    <img src="${campData.product_image}" style="width:100%; height:100%; object-fit:cover;" />
+                  </div>
+                ` : ''}
+                <div style="background:rgba(0,0,0,0.15); border:1px solid var(--glass-border); padding:0.5rem 0.75rem; border-radius:8px; font-size:0.78rem; text-align:center;">
+                  Deliverable:<br/><strong style="color:#fff;">${campData.deliverable}</strong>
+                </div>
+              </div>
+            </div>
+
+            ${campData.content_guidelines ? `
+              <div style="background:rgba(0,0,0,0.15); border:1px dashed rgba(255,255,255,0.1); padding:0.75rem 1rem; border-radius:8px;">
+                <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; display:block; margin-bottom:0.25rem;">Content Guidelines</span>
+                <p style="font-size:0.8rem; line-height:1.4; color:#cbd5e1; white-space:pre-wrap; font-style:italic;">${campData.content_guidelines}</p>
+              </div>
+            ` : ''}
+          `;
+          bodyContainer.appendChild(detailsDiv);
+        }
+
+        if (apps.length === 0 && subs.length === 0) {
+          const noAppsDiv = document.createElement('div');
+          noAppsDiv.style.cssText = 'color:var(--text-muted); text-align:center; padding:2rem 0; font-size:0.85rem;';
+          noAppsDiv.textContent = 'No applications or deliverables submitted yet.';
+          bodyContainer.appendChild(noAppsDiv);
+          return;
+        }
+
+        // Render Submissions Section if available
+        if (subs.length > 0) {
+          const subHeader = document.createElement('h4');
+          subHeader.style.cssText = 'font-size:0.9rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-top:0.5rem;';
+          subHeader.textContent = 'Submitted Video Deliverables';
+          bodyContainer.appendChild(subHeader);
+
+          subs.forEach(s => {
+            const subDiv = document.createElement('div');
+            subDiv.className = 'glass-panel';
+            subDiv.style.cssText = 'padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; border-left:3px solid #3b82f6;';
+
+            const reqRange = API.time.formatRangeDisplay(s.required_mention_from, s.required_mention_to);
+            const repRange = API.time.formatRangeDisplay(s.reported_mention_from, s.reported_mention_to);
+
+            subDiv.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                  <img src="${s.influencerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;" />
+                  <h4 style="font-size:0.95rem; font-weight:700;">${s.influencerName}</h4>
+                </div>
+                <span class="badge badge-active">${s.status}</span>
+              </div>
+              <div style="background:rgba(0,0,0,0.25); border:1px solid var(--glass-border); padding:0.75rem; border-radius:8px; display:flex; flex-direction:column; gap:0.4rem; font-size:0.83rem;">
+                <div><strong style="color:var(--text-primary);">Video Link:</strong> <a href="${s.content_url}" target="_blank" style="color:#60a5fa; text-decoration:underline;">${s.content_url}</a></div>
+                ${s.caption ? `<div><strong style="color:var(--text-primary);">Caption:</strong> ${s.caption}</div>` : ''}
+                <div style="margin-top:0.4rem; padding-top:0.4rem; border-top:1px dashed rgba(255,255,255,0.1); display:flex; flex-wrap:wrap; gap:1rem; color:var(--text-secondary); font-size:0.8rem;">
+                  <span>🎯 <strong>Required:</strong> ${reqRange}</span>
+                  <span>⏱️ <strong>Influencer reported:</strong> ${repRange !== 'Anywhere in the video' ? repRange : 'Not specified'}</span>
+                </div>
+              </div>
+            `;
+            bodyContainer.appendChild(subDiv);
+          });
+
+          const appHeader = document.createElement('h4');
+          appHeader.style.cssText = 'font-size:0.9rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-top:1rem;';
+          appHeader.textContent = 'Influencer Applications';
+          bodyContainer.appendChild(appHeader);
+        }
+
+        // Render Applications Section
+        apps.forEach(app => {
+          const appDiv = document.createElement('div');
+          appDiv.className = 'glass-panel';
+          appDiv.style.padding = '1.25rem';
+          appDiv.style.display = 'flex';
+          appDiv.style.flexDirection = 'column';
+          appDiv.style.gap = '0.75rem';
+
+          let actionButtons = '';
+          if (app.status === 'Pending') {
+            actionButtons = `
+              <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                <button class="btn-create" style="background:#ef4444; color:#fff;" onclick="updateAppStatus(${app.id}, 'Rejected', ${campaignId}, '${campaignName}')">Reject</button>
+                <button class="btn-create" style="background:#22c55e; color:#fff;" onclick="updateAppStatus(${app.id}, 'Accepted', ${campaignId}, '${campaignName}')">Accept</button>
+              </div>
+            `;
+          } else {
+            const badgeClass = app.status === 'Accepted' ? 'badge-active' : 'badge-danger';
+            actionButtons = `
+              <div style="display:flex; justify-content:flex-end;">
+                <span class="badge ${badgeClass}" style="padding:0.4rem 0.8rem; font-size:0.8rem;">${app.status}</span>
+              </div>
+            `;
+          }
+
+          // Build combined categories string
+          const cats = [app.influencerCategory1, app.influencerCategory2].filter(Boolean);
+          const catLabel = cats.length > 0 ? cats.join(', ') : (app.influencerCategory || 'Creator');
+
+          appDiv.innerHTML = `
+            <div style="display:flex; align-items:center; gap:0.75rem; border-bottom:1px solid var(--glass-border); padding-bottom:0.75rem;">
+              <a href="/creator/profile/${app.influencer_id}" target="_blank" rel="noopener noreferrer"
+                 title="View full profile"
+                 style="display:flex; align-items:center; gap:0.75rem; text-decoration:none; color:inherit; flex:1; border-radius:8px; padding:0.1rem; transition:opacity 0.15s;">
+                <img src="${app.influencerAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}"
+                     style="width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.1); transition:border-color 0.2s; cursor:pointer;"
+                     onmouseover="this.style.borderColor='rgba(99,102,241,0.6)'"
+                     onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'" />
+                <div>
+                  <h4 style="font-size:0.95rem; font-weight:700; display:flex; align-items:center; gap:0.35rem;">
+                    ${app.influencerName}
+                    <span style="font-size:0.7rem; color:#818cf8; font-weight:500; opacity:0.8;">↗</span>
+                  </h4>
+                  <p style="font-size:0.75rem; color:var(--text-muted);">${catLabel} · ${(app.influencerFollowers || 0).toLocaleString()} followers</p>
+                </div>
+              </a>
+            </div>
+            <div>
+              <p style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-bottom:0.25rem;">Pitch Cover Letter:</p>
+              <p style="font-size:0.85rem; line-height:1.5; color:var(--text-secondary); background:rgba(0,0,0,0.2); padding:0.75rem; border-radius:8px;">${app.pitch || 'No cover letter provided.'}</p>
+            </div>
+            ${actionButtons}
+          `;
+          bodyContainer.appendChild(appDiv);
+        });
+      } catch (err) {
+        bodyContainer.innerHTML = '<div style="color:#ef4444;">Error loading applications.</div>';
+      }
+    }
+
+    async function updateAppStatus(appId, status, campaignId, campaignName) {
+      try {
+        const res = await fetch(`/api/applications/${appId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        if (res.ok) {
+          viewApplications(campaignId, campaignName);
+          loadData();
+        } else {
+          alert('Failed to update status.');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function closeCampaign(campaignId, campaignName) {
+      const confirmed = window.confirm(`Close "${campaignName}"? Creators will no longer see it as open to apply.`);
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch(`/api/campaigns/${campaignId}/close`, {
+          method: 'POST'
+        });
+
+        if (res.ok) {
+          await loadData();
+          await viewApplications(campaignId, campaignName);
+        } else {
+          const err = await res.json();
+          alert('Failed to close campaign: ' + (err.error || 'Unknown error.'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Something went wrong while closing the campaign.');
+      }
+    }
+
+    // Save profile changes
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      let logoUrl = document.getElementById('prof-logo').value;
+      const logoFile = document.getElementById('prof-logo-file').files[0];
+      if (logoFile) {
+        const uploadedUrl = await uploadMediaFile(logoFile);
+        if (uploadedUrl) logoUrl = uploadedUrl;
+      }
+
+      const body = {
+        company_name: document.getElementById('prof-company-name').value,
+        contact_person: document.getElementById('prof-contact').value,
+        industry: document.getElementById('prof-industry').value,
+        website: document.getElementById('prof-website').value,
+        logo_url: logoUrl,
+        bio: document.getElementById('prof-bio').value
+      };
+
+      const res = await fetch('/api/profile/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        alert('Profile saved!');
+        loadData();
+      }
+    });
+
+    // ─── Product Compensation ───
+    function toggleProductSection() {
+      const checked = document.getElementById('camp-products-chk').checked;
+      const section = document.getElementById('product-section');
+      section.style.display = checked ? 'flex' : 'none';
+      if (checked && document.getElementById('product-list').children.length === 0) {
+        addProductRow(); // seed with first row
+      }
+      if (!checked) {
+        document.getElementById('product-list').innerHTML = '';
+      }
+    }
+
+    let productRowCount = 0;
+    function addProductRow() {
+      productRowCount++;
+      const idx = productRowCount;
+      const row = document.createElement('div');
+      row.className = 'product-entry';
+      row.id = `prod-row-${idx}`;
+      row.innerHTML = `
+        <div class="form-group" style="margin:0;">
+          <label style="font-size:0.72rem;">Product Name</label>
+          <input type="text" id="prod-name-${idx}" placeholder="e.g. Nexus Earbuds" />
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label style="font-size:0.72rem;">Product Picture</label>
+          <input type="file" id="prod-file-${idx}" accept="image/*" />
+          <input type="hidden" id="prod-img-${idx}" />
+        </div>
+        <button type="button" class="btn-remove-product" onclick="removeProductRow('prod-row-${idx}')" title="Remove">&times;</button>
+      `;
+      document.getElementById('product-list').appendChild(row);
+    }
+
+    // Upload helper function
+    async function uploadMediaFile(file) {
+      if (!file) return '';
+      const formData = new FormData();
+      formData.append('media', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.url;
+      }
+      return '';
+    }
+
+    // Live preview for logo upload
+    document.getElementById('prof-logo-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          document.getElementById('prof-logo-preview').src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function removeProductRow(rowId) {
+      const el = document.getElementById(rowId);
+      if (el) el.remove();
+    }
+
+    async function collectProducts() {
+      const rows = document.querySelectorAll('.product-entry');
+      const products = [];
+      for (const row of rows) {
+        const idx = row.id.replace('prod-row-', '');
+        const nameInput = document.getElementById(`prod-name-${idx}`);
+        const fileInput = document.getElementById(`prod-file-${idx}`);
+        const hiddenInput = document.getElementById(`prod-img-${idx}`);
+        
+        const name = nameInput ? nameInput.value.trim() : '';
+        let imageUrl = hiddenInput ? hiddenInput.value.trim() : '';
+
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const uploadedUrl = await uploadMediaFile(fileInput.files[0]);
+          if (uploadedUrl) imageUrl = uploadedUrl;
+        }
+
+        if (name) products.push({ name, image: imageUrl });
+      }
+      return products;
+    }
+
+    // ─── Pre-submit confirmation modal ───
+    let pendingSubmitBody = null;
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').style.display = 'none';
+      pendingSubmitBody = null;
+    }
+
+    async function submitCampaign() {
+      const body = pendingSubmitBody;
+      document.getElementById('confirm-modal').style.display = 'none';
+      pendingSubmitBody = null;
+      if (!body) return;
+      try {
+        const res = await fetch('/api/campaigns', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (res.ok) {
+          closeModal();
+          loadData();
+          document.getElementById('campaign-form').reset();
+          document.getElementById('product-list').innerHTML = '';
+          document.getElementById('product-section').style.display = 'none';
+          resetChips();
+        } else {
+          const err = await res.json();
+          alert('Error: ' + (err.error || 'Failed to create campaign.'));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      pendingSubmitBody = null;
+    }
+
+    // Create campaign — intercept with confirmation check
+    document.getElementById('campaign-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Uploading…'; }
+
+      try {
+        // Manual validation so errors are visible even when fields are scrolled out of view
+        const nameVal = document.getElementById('camp-name').value.trim();
+        const productVal = document.getElementById('camp-product').value.trim();
+        const deliverableVal = document.getElementById('camp-deliverables').value.trim();
+        const deadlineVal = document.getElementById('camp-deadline').value.trim();
+        const descVal = document.getElementById('camp-desc').value.trim();
+        const missing = [];
+        if (!nameVal) missing.push('Campaign Name');
+        if (!productVal) missing.push('Product Name');
+        if (!deliverableVal) missing.push('Deliverables');
+        if (!deadlineVal) missing.push('Deadline');
+        if (!descVal) missing.push('Campaign Description');
+        if (missing.length > 0) {
+          alert('Please fill in the following required fields:\n• ' + missing.join('\n• '));
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalText; }
+          return;
+        }
+
+        const budgetVal   = document.getElementById('camp-budget').value.trim();
+        const minFollVal  = document.getElementById('camp-min-followers').value.trim();
+        const products    = await collectProducts();
+        const hasCash     = budgetVal !== '';
+        const hasProducts = products.length > 0;
+
+        // Build notes for confirmation popup
+        const notes = [];
+        if (!minFollVal) {
+          notes.push('You haven\'t set a minimum follower count — <strong>any influencer will be able to apply</strong>.');
+        }
+        if (!hasCash && !hasProducts) {
+          notes.push('You haven\'t set a budget or added products — <strong>this campaign will be listed as FREE</strong>.');
+        }
+
+        // Check for main campaign product image file
+        let productImageUrl = '';
+        const prodImgFile = document.getElementById('camp-product-img-file').files[0];
+        if (prodImgFile) {
+          productImageUrl = await uploadMediaFile(prodImgFile);
+        }
+
+        const reqMentionFromStr = document.getElementById('camp-mention-from').value;
+        const reqMentionToStr = document.getElementById('camp-mention-to').value;
+
+        // Assemble payload
+        pendingSubmitBody = {
+          name:              document.getElementById('camp-name').value,
+          product:           document.getElementById('camp-product').value,
+          product_image:     productImageUrl || null,
+          category:          document.getElementById('camp-category').value,
+          deliverable:       document.getElementById('camp-deliverables').value,
+          required_mention_from: API.time.parseMmSs(reqMentionFromStr),
+          required_mention_to:   API.time.parseMmSs(reqMentionToStr),
+          budget:            budgetVal || null,
+          min_followers:     minFollVal || null,
+          deadline:          document.getElementById('camp-deadline').value,
+          description:       document.getElementById('camp-desc').value,
+          content_guidelines: document.getElementById('camp-guidelines').value,
+          products
+        };
+
+        if (notes.length > 0) {
+          // Show confirmation modal
+          const notesBody = document.getElementById('confirm-notes-body');
+          notesBody.innerHTML = notes.map(n => `<div class="confirm-note">${n}</div>`).join('');
+          document.getElementById('confirm-modal').style.display = 'flex';
+        } else {
+          // No ambiguities — submit directly
+          await submitCampaign();
+        }
+      } catch (err) {
+        console.error('Campaign submit error:', err);
+        alert('Something went wrong: ' + (err.message || 'Unknown error. Check console.'));
+        pendingSubmitBody = null;
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalText; }
+      }
+    });
+
+    // Clicking outside confirm modal closes it
+    document.getElementById('confirm-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeConfirmModal();
+    });
+
+
+    async function signout() {
+      await fetch('/api/auth/signout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

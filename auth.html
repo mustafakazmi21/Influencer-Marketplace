@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandFlow — Sign In / Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #0a0b12;
+      --bg2:           #0f1018;
+      --surface:       #13141f;
+      --border:        rgba(255,255,255,0.07);
+      --text:          #f0f0f5;
+      --muted:         #6b7280;
+      --input-bg:      #1a1b28;
+      --input-border:  rgba(255,255,255,0.1);
+      --accent:        #e8e0d0;
+      --gold:          #f3d08c;
+      --blade-bg:      linear-gradient(135deg, #161822 0%, #0a0b12 100%);
+      --blade-shadow-left:  -25px 0 60px rgba(0,0,0,0.9);
+      --blade-shadow-right:  25px 0 60px rgba(0,0,0,0.9);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ─── Page wrapper ─── */
+    .page {
+      width: 100vw; height: 100vh;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg2);
+    }
+
+    /* ─── Each half ─── */
+    .side {
+      width: 50vw; height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-content {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.5s cubic-bezier(0.77,0,0.175,1),
+                  transform 0.5s cubic-bezier(0.77,0,0.175,1);
+    }
+
+    /* Sign-in side (left) */
+    .page.mode-signin .side-left  .form-content { opacity: 1; transform: translateX(0);    pointer-events: auto; }
+    .page.mode-signin .side-right .form-content { opacity: 0; transform: translateX(30px); pointer-events: none; }
+
+    /* Sign-up side (right) */
+    .page.mode-signup .side-left  .form-content { opacity: 0; transform: translateX(-30px); pointer-events: none; }
+    .page.mode-signup .side-right .form-content { opacity: 1; transform: translateX(0);     pointer-events: auto; }
+
+    /* ─── Brand logo row ─── */
+    .brand {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 800; font-size: 1.15rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.01em;
+    }
+    .brand svg { flex-shrink: 0; }
+
+    /* ─── Headings ─── */
+    .form-content h2 {
+      font-size: 2.3rem; font-weight: 800;
+      margin-bottom: 0.35rem;
+      letter-spacing: -0.03em;
+    }
+    .sub-desc {
+      font-size: 0.9rem; color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+
+    /* ─── Form body ─── */
+    form { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+      position: absolute; left: 1rem; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .input-wrap input,
+    .input-wrap select {
+      padding-left: 2.75rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+    input:focus, select:focus { border-color: rgba(255,255,255,0.3); }
+    input::placeholder { color: var(--muted); }
+
+    /* ─── Role pills ─── */
+    .role-pills {
+      display: flex; gap: 0.5rem;
+      margin-bottom: 0.8rem;
+      background: #1a1b28;
+      padding: 0.35rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .role-pill {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      gap: 0.5rem; padding: 0.65rem;
+      font-size: 0.875rem; font-weight: 600;
+      border: none; border-radius: 10px;
+      background: transparent; color: var(--muted);
+      cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .role-pill.active {
+      background: var(--accent); color: #0a0b12;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    /* ─── Dynamic fields ─── */
+    .dynamic-fields { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    /* ─── Primary button ─── */
+    .btn-primary {
+      width: 100%; padding: 0.9rem;
+      margin-top: 1rem;
+      font-size: 0.95rem; font-weight: 700;
+      border-radius: 14px;
+      border: none; cursor: pointer;
+      background: var(--accent); color: #0a0b12;
+      font-family: inherit;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover  { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ─── Toggle prompt ─── */
+    .toggle-prompt {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.4rem; margin-top: 1.75rem;
+      font-size: 0.9rem; color: var(--muted);
+    }
+    .link-btn {
+      background: none; border: none;
+      color: var(--text); font-weight: 700;
+      cursor: pointer; text-decoration: underline;
+      font-family: inherit; font-size: inherit;
+    }
+
+    /* ─── Error badge ─── */
+    .error-badge {
+      padding: 0.75rem 1rem;
+      background: rgba(220,38,38,0.15);
+      color: #f87171;
+      border: 1px solid rgba(220,38,38,0.3);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      text-align: center;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ════════════════════════════════
+       BLADE (the sliding panel)
+    ════════════════════════════════ */
+    .blade {
+      position: absolute;
+      top: -10vh; left: 50vw;
+      width: 100vw; height: 120vh;
+      background: var(--blade-bg);
+      z-index: 5;
+      overflow: hidden;
+      box-shadow: var(--blade-shadow-left);
+      transform: skewX(-8deg) translateX(0%);
+      transition:
+        transform   0.65s cubic-bezier(0.77,0,0.175,1),
+        box-shadow  0.65s ease;
+    }
+
+    .page.mode-signup .blade {
+      transform: skewX(-8deg) translateX(-100vw);
+      box-shadow: var(--blade-shadow-right);
+    }
+
+    /* ─── Text inside blade ─── */
+    .blade-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center;
+      padding-left: 10vw;
+      transform: skewX(8deg);
+      transition: transform 0.65s cubic-bezier(0.77,0,0.175,1);
+    }
+    .page.mode-signup .blade-inner {
+      padding-left: 60vw;
+      transform: translateX(100vw) skewX(8deg);
+    }
+
+    .blade-copy { max-width: 420px; }
+
+    .blade-tag {
+      font-size: 0.75rem; letter-spacing: 0.22em;
+      font-weight: 700; color: var(--muted);
+      display: block; margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+    .blade-title {
+      font-size: 3.6rem; line-height: 1.05;
+      font-weight: 400; color: #fff;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .blade-title em {
+      font-style: italic;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 300; color: var(--gold);
+    }
+    .blade-desc {
+      font-size: 1.05rem; color: #94a3b8;
+      line-height: 1.65;
+    }
+
+    /* ─── Blade text panels ─── */
+    .blade-panel { display: none; }
+    .page.mode-signin .blade-panel.panel-signin { display: block; }
+    .page.mode-signup .blade-panel.panel-signup { display: block; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 960px) {
+      .blade { display: none; }
+      .side  { width: 100vw; height: auto; min-height: 100vh; padding: 3rem 1.5rem; }
+      .page  { flex-direction: column; overflow-y: auto; height: auto; }
+      .page.mode-signin .side-right { display: none; }
+      .page.mode-signup .side-left  { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page mode-signin" id="page">
+
+  <!-- ── LEFT: Sign In ── -->
+  <div class="side side-left">
+    <div class="form-content">
+      <div class="brand">
+        <!-- Sparkle icon -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z"/>
+        </svg>
+        <span>BrandFlow</span>
+      </div>
+
+      <h2>Sign in</h2>
+      <p class="sub-desc">Welcome back! Please enter your details.</p>
+
+      <div class="error-badge" id="signin-error" style="display:none;"></div>
+
+      <form id="signin-form">
+        <div class="field">
+          <label>Email address</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="signin-email" placeholder="name@company.com" required autocomplete="email" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="signin-password" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="signin-btn">Sign in</button>
+      </form>
+
+      <div class="toggle-prompt">
+        <span>New to BrandFlow?</span>
+        <button class="link-btn" onclick="switchMode('signup')">Create an account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Sign Up ── -->
+  <div class="side side-right">
+    <div class="form-content">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z"/>
+        </svg>
+        <span>BrandFlow</span>
+      </div>
+
+      <h2>Create Account</h2>
+      <p class="sub-desc">Choose your account type to get started.</p>
+
+      <!-- Role toggle -->
+      <div class="role-pills">
+        <button class="role-pill active" id="pill-brand" onclick="switchRole('brand')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2M8 7V5a2 2 0 0 0-4 0v2"/></svg>
+          Brand
+        </button>
+        <button class="role-pill" id="pill-creator" onclick="switchRole('creator')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          Creator
+        </button>
+      </div>
+
+      <div class="error-badge" id="signup-error" style="display:none;"></div>
+
+      <form id="signup-form">
+        <div class="field">
+          <label>Work Email</label>
+          <input type="email" id="signup-email" placeholder="name@company.com" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="••••••••" required autocomplete="new-password" />
+        </div>
+
+        <!-- Brand-specific fields -->
+        <div class="dynamic-fields" id="brand-fields">
+          <div class="field">
+            <label>Company Name</label>
+            <input type="text" id="company-name" placeholder="e.g. Nexus Tech" required />
+          </div>
+          <div class="field">
+            <label>Contact Person</label>
+            <input type="text" id="contact-person" placeholder="e.g. Alex Vance" required />
+          </div>
+        </div>
+
+        <!-- Creator-specific fields -->
+        <div class="dynamic-fields" id="creator-fields" style="display:none;">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="creator-name" placeholder="e.g. Sarah Chen" />
+          </div>
+          <div class="field">
+            <label>Instagram URL <span style="font-size:0.72rem; color:var(--muted); font-weight:400;">(optional if YouTube provided)</span></label>
+            <input type="url" id="creator-instagram-url" placeholder="https://instagram.com/yourhandle" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label>YouTube Integration <span style="font-size:0.72rem; color:var(--muted); font-weight:400;">(optional if Instagram provided)</span></label>
+            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+              <button type="button" id="btn-connect-youtube" style="display:flex; align-items:center; justify-content:center; gap:0.5rem; background:#ff0000; color:#fff; font-weight:700; border:none; padding:0.65rem; border-radius:10px; cursor:pointer; font-family:inherit; transition:opacity 0.2s;" onclick="connectYouTubeOAuth()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.508a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11C6.482 20.455 12 20.455 12 20.455s7.518 0 9.388-.508a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                Connect YouTube Account
+              </button>
+              <div id="youtube-connection-status" style="font-size:0.8rem; font-weight:600; color:#22c55e; display:none; align-items:center; gap:0.4rem;">
+                ✓ Connected Channel: <span id="youtube-channel-name-display" style="color:#fff;"></span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Select Categories (Pick up to 2)</span>
+              <span id="signup-cat-count" style="font-size:0.75rem; color:var(--muted);">0/2 selected</span>
+            </label>
+            <div id="signup-cat-chips" style="display:flex; flex-wrap:wrap; gap:0.4rem; max-height:140px; overflow-y:auto; padding:0.5rem; background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:12px;">
+              <!-- 23 category chips will be populated -->
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="signup-btn">Register as Brand</button>
+      </form>
+
+      <div class="toggle-prompt">
+        <span>Already registered?</span>
+        <button class="link-btn" onclick="switchMode('signin')">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       BLADE (sliding panel)
+  ══════════════════════════════ -->
+  <div class="blade">
+    <div class="blade-inner">
+      <div class="blade-copy">
+
+        <!-- Shown when in sign-in mode -->
+        <div class="blade-panel panel-signin">
+          <span class="blade-tag">BrandFlow Marketplace</span>
+          <h3 class="blade-title">Welcome <em>back.</em></h3>
+          <p class="blade-desc">
+            Your campaigns, deliverables, and creator collaborations are right where you left them.
+          </p>
+        </div>
+
+        <!-- Shown when in sign-up mode -->
+        <div class="blade-panel panel-signup">
+          <span class="blade-tag">BrandFlow Marketplace</span>
+          <h3 class="blade-title">Start the <em>first page.</em></h3>
+          <p class="blade-desc">
+            Connect brands with world-class creators in a seamless, data-driven sponsorship marketplace.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const page = document.getElementById('page');
+  let currentRole = 'brand';
+
+  /* ── Switch between sign-in and sign-up ── */
+  function switchMode(mode) {
+    page.classList.remove('mode-signin', 'mode-signup');
+    page.classList.add('mode-' + mode);
+    clearErrors();
+  }
+
+  const ALL_CATEGORIES = [
+    "Tech", "Beauty", "Fashion", "Health & Fitness", "Automobile", "Education", "Lifestyle",
+    "Food", "Travel", "Wildlife", "Pets", "Gaming", "Finance", "Business", "Home & Decor",
+    "Parenting & Family", "Entertainment & Comedy", "Music", "Sports", "Art & Photography",
+    "Real Estate", "Spirituality & Religion", "Other"
+  ];
+
+  const selectedCategories = new Set();
+
+  function renderSignupChips() {
+    const container = document.getElementById('signup-cat-chips');
+    const countEl = document.getElementById('signup-cat-count');
+    if (!container) return;
+    container.innerHTML = '';
+    countEl.textContent = `${selectedCategories.size}/2 selected`;
+
+    ALL_CATEGORIES.forEach(cat => {
+      const isSelected = selectedCategories.has(cat);
+      const isDisabled = !isSelected && selectedCategories.size >= 2;
+
+      const chip = document.createElement('div');
+      chip.style.cssText = `
+        padding: 0.25rem 0.6rem; border-radius: 8px; font-size: 0.72rem; font-weight: 600;
+        cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
+        background: ${isSelected ? 'rgba(37,99,235,0.25)' : 'rgba(255,255,255,0.05)'};
+        border: 1px solid ${isSelected ? '#3b82f6' : 'rgba(255,255,255,0.1)'};
+        color: ${isSelected ? '#93c5fd' : isDisabled ? '#475569' : '#94a3b8'};
+        user-select: none; transition: all 0.15s;
+      `;
+      chip.textContent = (isSelected ? '✓ ' : '') + cat;
+      if (!isDisabled) {
+        chip.onclick = () => {
+          if (selectedCategories.has(cat)) {
+            selectedCategories.delete(cat);
+          } else if (selectedCategories.size < 2) {
+            selectedCategories.add(cat);
+          }
+          renderSignupChips();
+        };
+      }
+      container.appendChild(chip);
+    });
+  }
+
+  /* ── Switch between Brand and Creator roles ── */
+  function switchRole(role) {
+    currentRole = role;
+
+    document.getElementById('pill-brand').classList.toggle('active', role === 'brand');
+    document.getElementById('pill-creator').classList.toggle('active', role === 'creator');
+
+    document.getElementById('brand-fields').style.display   = role === 'brand'   ? 'flex' : 'none';
+    document.getElementById('creator-fields').style.display = role === 'creator' ? 'flex' : 'none';
+    if (role === 'creator') renderSignupChips();
+
+    // Toggle required attributes
+    ['company-name', 'contact-person'].forEach(id => {
+      document.getElementById(id).required = role === 'brand';
+    });
+    const creatorName = document.getElementById('creator-name');
+    creatorName.required = role === 'creator';
+
+    document.getElementById('signup-btn').textContent =
+      role === 'brand' ? 'Register as Brand' : 'Register as Creator';
+  }
+
+  function clearErrors() {
+    document.getElementById('signin-error').style.display = 'none';
+    document.getElementById('signup-error').style.display = 'none';
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  /* ── Sign In submit ── */
+  document.getElementById('signin-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    const btn = document.getElementById('signin-btn');
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+
+    const email    = document.getElementById('signin-email').value.trim();
+    const password = document.getElementById('signin-password').value;
+
+    try {
+      const res  = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Sign in failed');
+
+      // ✅ Redirect to correct dashboard on success
+      if (data.role === 'creator') {
+        window.location.href = '/creator';
+      } else {
+        window.location.href = '/dashboard';
+      }
+    } catch (err) {
+      showError('signin-error', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    }
+  });
+
+  // Temporary variables for connected YouTube account
+  let youtubeOAuthData = null;
+
+  function connectYouTubeOAuth() {
+    clearErrors();
+    const width = 600, height = 600;
+    const left = (window.innerWidth - width) / 2;
+    const top = (window.innerHeight - height) / 2;
+    
+    // Open a popup pointing to the YouTube Auth endpoint
+    window.open(
+      '/auth/youtube',
+      'YouTubeAuthPopup',
+      `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`
+    );
+  }
+
+  // Listen for callback messages from popup window
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'YOUTUBE_AUTH_SUCCESS') {
+      youtubeOAuthData = event.data;
+      
+      // Update UI state
+      document.getElementById('btn-connect-youtube').textContent = 'Change YouTube Account';
+      document.getElementById('youtube-connection-status').style.display = 'flex';
+      document.getElementById('youtube-channel-name-display').textContent = 
+        `${event.data.channelName} (${event.data.subDisplay} subscribers)`;
+    } else if (event.data && event.data.type === 'YOUTUBE_AUTH_ERROR') {
+      showError('signup-error', `YouTube Connection Failed: ${event.data.error}`);
+    }
+  });
+
+  /* ── Sign Up submit ── */
+  document.getElementById('signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    const btn = document.getElementById('signup-btn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+
+    const email    = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+    const role     = currentRole;
+
+    const body = { email, password, role };
+    if (role === 'brand') {
+      body.company_name   = document.getElementById('company-name').value.trim();
+      body.contact_person = document.getElementById('contact-person').value.trim();
+    } else {
+      const catArr = Array.from(selectedCategories);
+      const igUrl  = document.getElementById('creator-instagram-url').value.trim();
+
+      // Validate: at least one social link required (Instagram or OAuth connected YouTube)
+      const hasInstagram = igUrl && igUrl.trim() !== '';
+      const hasYouTube = youtubeOAuthData !== null;
+      if (!hasInstagram && !hasYouTube) {
+        showError('signup-error', 'Please provide at least one social link — Instagram URL or connect your YouTube account.');
+        btn.disabled = false;
+        btn.textContent = 'Register as Creator';
+        return;
+      }
+
+      body.name               = document.getElementById('creator-name').value.trim();
+      body.instagram_url      = igUrl || null;
+      body.category_1         = catArr[0] || '';
+      body.category_2         = catArr[1] || '';
+      body.category           = catArr[0] || 'Lifestyle';
+
+      // Attach YouTube OAuth values if connected
+      if (youtubeOAuthData) {
+        body.youtube_connected        = true;
+        body.youtube_channel_id       = youtubeOAuthData.channelId;
+        body.youtube_channel_url      = youtubeOAuthData.channelUrl;
+        body.youtube_subscriber_count = youtubeOAuthData.subscriberCount;
+        body.youtube_refresh_token    = youtubeOAuthData.refreshToken;
+      }
+    }
+
+    try {
+      const res  = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Sign up failed');
+
+      // ✅ Switch to sign in after successful registration
+      switchMode('signin');
+      document.getElementById('signin-email').value = email;
+      showError('signin-error', '✅ Account created! Sign in below.');
+      document.getElementById('signin-error').style.background = 'rgba(34,197,94,0.12)';
+      document.getElementById('signin-error').style.color = '#4ade80';
+      document.getElementById('signin-error').style.borderColor = 'rgba(34,197,94,0.3)';
+    } catch (err) {
+      showError('signup-error', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = currentRole === 'brand' ? 'Register as Brand' : 'Register as Creator';
+    }
+  });
+</script>
+</body>
+</html>

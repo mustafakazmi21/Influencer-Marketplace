@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandFlow Admin — Creator Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #090a11;
+      --surface: rgba(18, 21, 36, 0.95);
+      --surface2: rgba(26, 30, 50, 0.7);
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f2f8;
+      --muted: #7b8aa8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 20% 0%, #111430 0%, #090a11 60%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ── Top Nav ── */
+    .topnav {
+      height: 60px;
+      background: rgba(10, 12, 22, 0.9);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1rem; }
+    .logo svg { color: var(--accent); }
+    .admin-badge {
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      color: #a5b4fc;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── Page Layout ── */
+    .page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+    .page-header p { font-size: 0.9rem; color: var(--muted); }
+
+    /* ── Auth Gate ── */
+    #auth-gate {
+      max-width: 420px;
+      margin: 6rem auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+    #auth-gate h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    #auth-gate p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+    #auth-gate input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+      outline: none;
+    }
+    #auth-gate input:focus { border-color: rgba(99,102,241,0.5); }
+    #auth-gate button {
+      width: 100%;
+      padding: 0.8rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #auth-gate button:hover { background: var(--accent-hover); }
+    .gate-error { color: #f87171; font-size: 0.82rem; margin-top: 0.5rem; }
+
+    /* ── Search / filter bar ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .search-input {
+      flex: 1;
+      padding: 0.65rem 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: rgba(99,102,241,0.4); }
+    .search-input::placeholder { color: var(--muted); }
+
+    /* ── Creator Card ── */
+    .creator-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .creator-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+    .creator-card:hover { border-color: rgba(99,102,241,0.25); }
+
+    .avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: #1a1d2e;
+    }
+
+    .creator-info h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .creator-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .creator-meta .sep { opacity: 0.4; }
+
+    .ig-link {
+      color: #f472b6;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+    .ig-link:hover { color: #fb7bb5; text-decoration: underline; }
+    .yt-link {
+      color: #f87171;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+    .yt-link:hover { color: #fca5a5; text-decoration: underline; }
+
+    .stats-inline {
+      display: flex;
+      gap: 1.25rem;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-item .sv {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+    .stat-item .sl {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Instagram edit inline ── */
+    .ig-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      grid-column: 1 / -1;
+    }
+    .ig-edit-row label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .ig-edit-input {
+      width: 140px;
+      padding: 0.45rem 0.75rem;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .ig-edit-input:focus { border-color: rgba(244,114,182,0.5); }
+
+    .btn-save {
+      padding: 0.45rem 1rem;
+      background: rgba(99,102,241,0.2);
+      border: 1px solid rgba(99,102,241,0.4);
+      color: #a5b4fc;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-save:hover { background: rgba(99,102,241,0.35); }
+    .save-status { font-size: 0.78rem; }
+    .save-status.ok { color: var(--success); }
+    .save-status.err { color: var(--danger); }
+
+    /* ── Empty / Loading ── */
+    .state-msg {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="topnav">
+  <div class="logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+    </svg>
+    BrandFlow
+  </div>
+  <span class="admin-badge">Admin Panel</span>
+</nav>
+
+<!-- Auth Gate (shown if not signed in as admin) -->
+<div id="auth-gate">
+  <h2>🔐 Admin Sign In</h2>
+  <p>Enter your admin credentials to access the panel.</p>
+  <input type="email" id="gate-email" placeholder="admin@brandflow.com" />
+  <input type="password" id="gate-password" placeholder="Password" />
+  <button onclick="adminSignIn()">Sign In as Admin</button>
+  <p class="gate-error" id="gate-error" style="display:none;"></p>
+</div>
+
+<!-- Main Content (hidden until authenticated) -->
+<div class="page" id="main-content" style="display:none;">
+  <div class="page-header">
+    <h1>Creator Management</h1>
+    <p>View all creators, their linked platforms, and update Instagram follower counts.</p>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-input" id="search-input" type="text" placeholder="Search by name or email…" oninput="filterCreators()" />
+    <span id="creator-count" style="font-size:0.8rem; color:var(--muted); white-space:nowrap;"></span>
+  </div>
+
+  <div class="creator-list" id="creator-list">
+    <div class="state-msg">Loading creators…</div>
+  </div>
+</div>
+
+<script>
+  let allCreators = [];
+
+  async function adminSignIn() {
+    const email = document.getElementById('gate-email').value.trim();
+    const password = document.getElementById('gate-password').value;
+    const errEl = document.getElementById('gate-error');
+    errEl.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Sign in failed');
+      if (!data.is_admin) {
+        errEl.textContent = 'This account does not have admin access.';
+        errEl.style.display = 'block';
+        return;
+      }
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
+      loadCreators();
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = 'block';
+    }
+  }
+
+  async function loadCreators() {
+    try {
+      const res = await fetch('/api/admin/creators');
+      if (!res.ok) {
+        if (res.status === 403) {
+          document.getElementById('auth-gate').style.display = 'block';
+          document.getElementById('main-content').style.display = 'none';
+          return;
+        }
+        throw new Error('Failed to load');
+      }
+      allCreators = await res.json();
+      renderCreators(allCreators);
+    } catch (err) {
+      document.getElementById('creator-list').innerHTML = `<div class="state-msg">Error: ${err.message}</div>`;
+    }
+  }
+
+  function filterCreators() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const filtered = allCreators.filter(c =>
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.email || '').toLowerCase().includes(q)
+    );
+    renderCreators(filtered);
+  }
+
+  function renderCreators(creators) {
+    const list = document.getElementById('creator-list');
+    document.getElementById('creator-count').textContent = `${creators.length} creator${creators.length !== 1 ? 's' : ''}`;
+
+    if (creators.length === 0) {
+      list.innerHTML = '<div class="state-msg">No creators found.</div>';
+      return;
+    }
+
+    list.innerHTML = creators.map(c => {
+      const cats = [c.category_1, c.category_2].filter(Boolean).join(', ') || '—';
+      const ytCount = c.youtube_subscriber_count != null ? Number(c.youtube_subscriber_count).toLocaleString() : '—';
+      const igCount = c.instagram_follower_count != null ? Number(c.instagram_follower_count).toLocaleString() : 'Not set';
+
+      const igLinkHtml = c.instagram_url
+        ? `<a href="${escHtml(c.instagram_url)}" target="_blank" rel="noopener noreferrer" class="ig-link">📸 Instagram ↗</a>`
+        : '<span style="color:var(--muted);">No Instagram</span>';
+
+      const ytLinkHtml = c.youtube_channel_url
+        ? `<a href="${escHtml(c.youtube_channel_url)}" target="_blank" rel="noopener noreferrer" class="yt-link">▶️ YouTube ↗</a>`
+        : '<span style="color:var(--muted);">No YouTube</span>';
+
+      return `
+        <div class="creator-card" id="card-${c.id}">
+          <img class="avatar"
+               src="${escHtml(c.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100')}"
+               alt="${escHtml(c.name)}" />
+          <div class="creator-info">
+            <h3>${escHtml(c.name || 'Unknown')}</h3>
+            <div class="creator-meta">
+              <span>${escHtml(c.email)}</span>
+              <span class="sep">·</span>
+              <span>${escHtml(cats)}</span>
+              <span class="sep">·</span>
+              ${igLinkHtml}
+              <span class="sep">·</span>
+              ${ytLinkHtml}
+            </div>
+          </div>
+          <div class="stats-inline">
+            <div class="stat-item">
+              <span class="sv">${escHtml(ytCount)}</span>
+              <span class="sl">YT Subs</span>
+            </div>
+            <div class="stat-item">
+              <span class="sv" id="ig-display-${c.id}">${escHtml(igCount)}</span>
+              <span class="sl">IG Followers</span>
+            </div>
+          </div>
+
+          <!-- Instagram follower edit row — only shown when Instagram URL is set -->
+          ${c.instagram_url ? `
+          <div class="ig-edit-row">
+            <label>📸 Set Instagram Followers:</label>
+            <input
+              class="ig-edit-input"
+              type="number"
+              id="ig-input-${c.id}"
+              value="${c.instagram_follower_count != null ? c.instagram_follower_count : ''}"
+              placeholder="e.g. 42000"
+              min="0"
+            />
+            <button class="btn-save" onclick="saveIgFollowers(${c.id})">Save</button>
+            <span class="save-status" id="ig-status-${c.id}"></span>
+            ${c.instagram_url ? `<a href="${escHtml(c.instagram_url)}" target="_blank" rel="noopener noreferrer" class="ig-link" style="margin-left:0.5rem;">Open Profile ↗</a>` : ''}
+          </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function saveIgFollowers(creatorId) {
+    const input = document.getElementById(`ig-input-${creatorId}`);
+    const statusEl = document.getElementById(`ig-status-${creatorId}`);
+    const count = parseInt(input.value, 10);
+    statusEl.textContent = '';
+    statusEl.className = 'save-status';
+
+    if (isNaN(count) || count < 0) {
+      statusEl.textContent = 'Enter a valid number ≥ 0';
+      statusEl.classList.add('err');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/creators/${creatorId}/instagram-followers`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instagram_follower_count: count })
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        throw new Error(d.error || 'Failed to save');
+      }
+      // Update display value in the stats area
+      const dispEl = document.getElementById(`ig-display-${creatorId}`);
+      if (dispEl) dispEl.textContent = count.toLocaleString();
+      // Also update our local data array
+      const creator = allCreators.find(c => c.id === creatorId);
+      if (creator) creator.instagram_follower_count = count;
+
+      statusEl.textContent = '✓ Saved';
+      statusEl.classList.add('ok');
+      setTimeout(() => { statusEl.textContent = ''; }, 2500);
+    } catch (err) {
+      statusEl.textContent = err.message;
+      statusEl.classList.add('err');
+    }
+  }
+
+  function escHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Try auto-loading if already authenticated
+  (async () => {
+    try {
+      const res = await fetch('/api/admin/creators');
+      if (res.ok) {
+        allCreators = await res.json();
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        renderCreators(allCreators);
+      }
+    } catch { /* not signed in — gate stays visible */ }
+  })();
+
+  // Allow Enter key on gate inputs
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('auth-gate').style.display !== 'none') {
+      adminSignIn();
+    }
+  });
+</script>
+</body>
+</html>
